@@ -303,15 +303,22 @@ impl PerformanceTracker {
 
     /// Get latency statistics
     pub fn get_latency_stats(&self) -> LatencyStats {
+        // Lock each histogram once. Temporaries in a struct expression live until
+        // the end of the statement, so calling `.lock()` on the same mutex for
+        // several fields in one struct literal deadlocks.
+        let read = self.read_latencies.lock().unwrap();
+        let write = self.write_latencies.lock().unwrap();
+        let compression = self.compression_latencies.lock().unwrap();
+        let decompression = self.decompression_latencies.lock().unwrap();
         LatencyStats {
-            read_p50: self.read_latencies.lock().unwrap().percentile(50.0),
-            read_p95: self.read_latencies.lock().unwrap().percentile(95.0),
-            read_p99: self.read_latencies.lock().unwrap().percentile(99.0),
-            write_p50: self.write_latencies.lock().unwrap().percentile(50.0),
-            write_p95: self.write_latencies.lock().unwrap().percentile(95.0),
-            write_p99: self.write_latencies.lock().unwrap().percentile(99.0),
-            compression_avg: self.compression_latencies.lock().unwrap().average(),
-            decompression_avg: self.decompression_latencies.lock().unwrap().average(),
+            read_p50: read.percentile(50.0),
+            read_p95: read.percentile(95.0),
+            read_p99: read.percentile(99.0),
+            write_p50: write.percentile(50.0),
+            write_p95: write.percentile(95.0),
+            write_p99: write.percentile(99.0),
+            compression_avg: compression.average(),
+            decompression_avg: decompression.average(),
         }
     }
 
