@@ -549,7 +549,7 @@ If these solutions don't resolve your issue:
 
 2. **Search GitHub Issues**:
    ```
-   https://github.com/solanavault/solanavault/issues
+   https://github.com/cryptuon/solanavault/issues
    ```
 
 3. **Open a new issue** with:

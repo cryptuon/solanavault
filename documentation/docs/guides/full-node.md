@@ -40,7 +40,7 @@ A full node:
 ### Step 1: Build the Node
 
 ```bash
-git clone https://github.com/solanavault/solanavault
+git clone https://github.com/cryptuon/solanavault
 cd solanavault
 cargo build --release --bin vault-node
 ```

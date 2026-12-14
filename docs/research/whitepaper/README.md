@@ -144,7 +144,7 @@ When citing this work, please use:
   title = {SolanaVault: A Revolutionary Multi-Stage Compression Framework for Distributed Blockchain Storage with Proof-of-Storage Economics},
   author = {SolanaVault Development Team},
   year = {2024},
-  howpublished = {\url{https://github.com/solanavault/solanavault/docs/whitepaper}},
+  howpublished = {\url{https://github.com/cryptuon/solanavault/docs/whitepaper}},
   note = {Technical Whitepaper}
 }
 ```

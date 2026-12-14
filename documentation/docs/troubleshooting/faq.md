@@ -32,7 +32,7 @@ SolanaVault is a decentralized blockchain compression and storage network for So
 
 ### Is SolanaVault open source?
 
-Yes, SolanaVault is open source under the [MIT License](https://github.com/solanavault/solanavault/blob/main/LICENSE).
+Yes, SolanaVault is open source under the [MIT License](https://github.com/cryptuon/solanavault/blob/main/LICENSE).
 
 ### What compression ratios can I expect?
 
@@ -299,7 +299,7 @@ RUST_LOG=debug vault-node ...
 
 ### How do I report a bug?
 
-1. Search existing issues: [GitHub Issues](https://github.com/solanavault/solanavault/issues)
+1. Search existing issues: [GitHub Issues](https://github.com/cryptuon/solanavault/issues)
 2. If new, open an issue with:
    - Version (`vault-cli --version`)
    - OS and hardware
@@ -332,7 +332,7 @@ RUST_LOG=debug vault-node ...
 3. **Testing**: Report bugs
 4. **Community**: Help others
 
-See [Contributing Guide](https://github.com/solanavault/solanavault/blob/main/CONTRIBUTING.md).
+See [Contributing Guide](https://github.com/cryptuon/solanavault/blob/main/CONTRIBUTING.md).
 
 ---
 

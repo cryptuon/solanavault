@@ -103,7 +103,7 @@ Get started in under 5 minutes:
 
     ```bash
     # Build from source
-    git clone https://github.com/solanavault/solanavault
+    git clone https://github.com/cryptuon/solanavault
     cd solanavault
     cargo build --release
 

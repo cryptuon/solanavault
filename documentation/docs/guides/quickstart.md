@@ -30,7 +30,7 @@ The light client is the easiest way to use SolanaVault. It connects to the decen
 
 ```bash
 # Clone the repository
-git clone https://github.com/solanavault/solanavault
+git clone https://github.com/cryptuon/solanavault
 cd solanavault
 
 # Build in release mode

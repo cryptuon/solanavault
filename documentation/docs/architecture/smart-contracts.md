@@ -534,7 +534,7 @@ pub struct ProposalCreated {
 ## Source Code
 
 Full source code available at:
-- [`programs/vault-token/src/lib.rs`](https://github.com/solanavault/solanavault/tree/main/programs/vault-token)
-- [`programs/vault-staking/src/lib.rs`](https://github.com/solanavault/solanavault/tree/main/programs/vault-staking)
-- [`programs/vault-rewards/src/lib.rs`](https://github.com/solanavault/solanavault/tree/main/programs/vault-rewards)
-- [`programs/vault-governance/src/lib.rs`](https://github.com/solanavault/solanavault/tree/main/programs/vault-governance)
+- [`programs/vault-token/src/lib.rs`](https://github.com/cryptuon/solanavault/tree/main/programs/vault-token)
+- [`programs/vault-staking/src/lib.rs`](https://github.com/cryptuon/solanavault/tree/main/programs/vault-staking)
+- [`programs/vault-rewards/src/lib.rs`](https://github.com/cryptuon/solanavault/tree/main/programs/vault-rewards)
+- [`programs/vault-governance/src/lib.rs`](https://github.com/cryptuon/solanavault/tree/main/programs/vault-governance)

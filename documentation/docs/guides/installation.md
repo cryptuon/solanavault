@@ -99,7 +99,7 @@ cargo --version
 
 ```bash
 # Clone the repository
-git clone https://github.com/solanavault/solanavault.git
+git clone https://github.com/cryptuon/solanavault.git
 cd solanavault
 
 # Build all components in release mode
