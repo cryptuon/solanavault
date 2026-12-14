@@ -36,6 +36,8 @@ Today the repository contains a working compression and local-storage path (zstd
 | Anchor programs (`programs/`) | Not deployable: placeholder IDs, known fund-loss bugs | [#4](https://github.com/cryptuon/solanavault/issues/4) |
 | Upstream versions | Solana 1.18 crates, Anchor 0.29 (current: Agave 4.5, Anchor 1.2) | [#9](https://github.com/cryptuon/solanavault/issues/9) |
 
+**Token:** none exists. The draft token code in this repo is not deployed and has no value. Whether SolanaVault ever has a token is for the community to decide by consensus; any token would be earned, never sold.
+
 The order in which to make these real is open for discussion in [this RFC](https://github.com/cryptuon/solanavault/discussions/2).
 
 ## Why This Matters in 2026
