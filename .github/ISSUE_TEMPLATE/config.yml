@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Ask a question
+    url: https://github.com/cryptuon/solanavault/discussions/categories/q-a
+    about: Usage questions and ideas go to Discussions.
+  - name: Report a security vulnerability
+    url: https://github.com/cryptuon/solanavault/security/advisories/new
+    about: Report privately. Never open a public issue for a vulnerability.

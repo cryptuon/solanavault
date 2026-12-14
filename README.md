@@ -227,6 +227,15 @@ We welcome contributions. Open work is on the [roadmap board](https://github.com
 - Pull request process
 - Development setup
 
+## Contributors
+
+Thanks to everyone who has contributed. Pick an issue labelled [`good first issue`](https://github.com/cryptuon/solanavault/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
+or browse the [roadmap board](https://github.com/orgs/cryptuon/projects/1) to join them.
+
+[![Contributors](https://contrib.rocks/image?repo=cryptuon/solanavault)](https://github.com/cryptuon/solanavault/graphs/contributors)
+
+See the [org-wide contributors wall](https://github.com/cryptuon/.github/blob/main/CONTRIBUTORS.md).
+
 ## License
 
 Licensed under the **MIT** license (see [`LICENSE`](./LICENSE)).
