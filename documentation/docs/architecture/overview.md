@@ -281,7 +281,7 @@ Byzantine Fault Tolerant consensus ensures data integrity:
 
 ## On-Chain Programs
 
-The tokenomics and governance are enforced through Solana smart contracts:
+Draft Anchor programs (unaudited research code, not deployed). The earlier VAULT token design has been withdrawn; see the [token notice](tokenomics.md).
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -359,6 +359,6 @@ The network scales horizontally:
 - [Smart Contracts](smart-contracts.md) - On-chain program details
 - [Compression Pipeline](compression.md) - How compression works
 - [Network Protocol](network.md) - P2P networking details
-- [Tokenomics](tokenomics.md) - Token distribution and economics
+- [Token notice](tokenomics.md) - The earlier token design has been withdrawn
 - [Economics](economics.md) - Pricing and fee structure
 - [API Reference](../reference/api.md) - Integration details

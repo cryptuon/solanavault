@@ -26,8 +26,8 @@
 
 \title{SolanaVault: High-Performance Blockchain Data Compression and Distributed Storage}
 \author{
-    SolanaVault Development Team\\
-    \texttt{team@solanavault.com}
+    Cryptuon Research contributors\\
+    \texttt{github.com/cryptuon/solanavault}
 }
 \date{\today}
 
@@ -38,6 +38,8 @@
 \begin{abstract}
 We present SolanaVault, a high-performance blockchain data compression and distributed storage system specifically designed for the Solana blockchain. Our multi-stage compression pipeline achieves 15-25:1 compression ratios on real Solana block data while maintaining 100\% data integrity and sub-millisecond decompression times. The system combines intelligent pattern recognition, machine learning optimization, and advanced memory management to provide a scalable solution for blockchain data storage challenges. SolanaVault addresses the growing infrastructure costs and performance bottlenecks associated with storing and retrieving large volumes of blockchain data, offering a 95\% reduction in storage costs compared to traditional solutions.
 \end{abstract}
+
+\noindent\fbox{\parbox{0.95\linewidth}{\textbf{Updated December 2026: token design withdrawn.} The earlier VAULT token design for SolanaVault (supply, allocations including investor, team and sale allocations, TGE, initial price, burns, staker APY and fee capture for token holders) has been withdrawn. No token has been launched or sold. Whether SolanaVault ever has a token is for the community to decide by consensus, once it is ready for mainnet. Any token would be earned through contribution or protocol work and never sold, with no team, advisor or investor allocation, and the maintainer bound by the same rules as every contributor. Cryptuon Research is community-driven, with no company or legal entity behind it; a DAO will be formed as the community grows.}}
 
 \section{Introduction}
 
@@ -202,17 +204,17 @@ SolanaVault Network & \$12 \\
 
 \subsection{Incentive Structure}
 
-The SolanaVault network operates on a token-based incentive model:
+In the design, the SolanaVault network pays operators for the work they perform:
 
 \begin{itemize}
-    \item \textbf{Storage Rewards}: Nodes earn tokens for storing data
-    \item \textbf{Retrieval Rewards}: Nodes earn tokens for serving data
-    \item \textbf{Verification Rewards}: Nodes earn tokens for data integrity verification
+    \item \textbf{Storage Rewards}: Nodes are paid for storing data
+    \item \textbf{Retrieval Rewards}: Nodes are paid for serving data
+    \item \textbf{Verification Rewards}: Nodes are paid for data integrity verification
 \end{itemize}
 
-\subsection{Tokenomics}
+\subsection{Operator economics}
 
-The economic model ensures sustainable network operation:
+Payments for work are intended to keep network operation sustainable (no token is implied; see the notice above):
 
 $$
 R_{storage} = \alpha \cdot data\_size \cdot storage\_duration \cdot network\_demand
@@ -222,7 +224,7 @@ $$
 R_{retrieval} = \beta \cdot requests\_served \cdot response\_quality
 $$
 
-where $\alpha$ and $\beta$ are network-determined reward coefficients.
+where $\alpha$ and $\beta$ are network-determined payment coefficients.
 
 \section{Security Considerations}
 
@@ -240,7 +242,7 @@ All compressed data includes cryptographic verification:
 The distributed storage network implements:
 \begin{itemize}
     \item \textbf{Byzantine Fault Tolerance}: Handles up to 33\% malicious nodes
-    \item \textbf{Stake-based Security}: Economic penalties for malicious behavior
+    \item \textbf{Operator bonds (design idea)}: Slashing penalties for malicious behavior, with no token-holder returns
     \item \textbf{Encrypted Communication}: TLS for all network communications
 \end{itemize}
 

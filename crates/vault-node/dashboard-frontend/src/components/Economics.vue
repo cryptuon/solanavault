@@ -32,11 +32,11 @@
           :color="performanceColor"
         />
         <StatRow
-          label="Base APY"
+          label="Base reward rate (simulated)"
           :value="(snapshot.economics.staking.base_apy * 100).toFixed(1) + '%'"
         />
         <StatRow
-          label="Effective APY"
+          label="Effective reward rate (simulated)"
           :value="effectiveApy"
           color="green"
         />

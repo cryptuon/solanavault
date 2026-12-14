@@ -216,12 +216,14 @@ SolanaVault only stores public blockchain data. It does not:
 
 | Allocation | Percentage |
 |------------|------------|
-| Protocol development | 40% |
+| Protocol development (contributors and infrastructure, decided by the community) | 40% |
 | Bug bounties | 20% |
 | Ecosystem grants | 30% |
 | Emergency reserve | 10% |
 
 ### How do staking rewards work?
+
+Operator staking with slashing is a design idea for securing the network, paid for consensus work, with no returns for token holders. The earlier VAULT token design has been withdrawn; see the [token notice](../architecture/tokenomics.md).
 
 ```
 Daily Reward = Base Reward × Stake Weight × Uptime × Reputation

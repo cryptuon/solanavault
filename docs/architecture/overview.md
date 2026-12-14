@@ -48,7 +48,7 @@ vault-core/
 │   ├── stage3/           # ML-based compression optimization
 │   └── stage3_xgboost/   # XGBoost integration for intelligent compression
 ├── data/                 # Solana blockchain data access and caching
-├── economics/            # Staking, incentives, and tokenomics
+├── economics/            # Staking and incentives (simulation; token design withdrawn)
 ├── memory/               # Advanced memory management
 │   ├── storage_engine.rs # File-based persistent storage
 │   ├── cache_manager.rs  # Multi-level intelligent caching

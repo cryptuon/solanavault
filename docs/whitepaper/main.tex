@@ -50,15 +50,17 @@
 \vspace{0.5cm}
 {\Large Decentralized Blockchain Data Compression Network\par}
 \vspace{2cm}
-{\large\textbf{Technical Whitepaper v1.0}\par}
+{\large\textbf{Technical Whitepaper v1.1}\par}
 \vspace{1cm}
-{\large November 2025\par}
+{\large November 2025, updated December 2026\par}
 \vspace{3cm}
 \begin{abstract}
-\noindent SolanaVault introduces a novel decentralized network architecture that combines advanced multi-stage compression algorithms with Byzantine Fault Tolerant consensus [4] to achieve 15-25:1 compression ratios on blockchain data. The protocol establishes a self-sustaining economic model through micro-token payments, enabling infrastructure operators to earn revenue while users benefit from dramatically reduced storage costs. This paper presents the technical architecture, tokenomics, and utility mechanisms that position SolanaVault as critical infrastructure for blockchain scalability.
+\noindent SolanaVault introduces a novel decentralized network architecture that combines advanced multi-stage compression algorithms with Byzantine Fault Tolerant consensus [4] to achieve 15-25:1 compression ratios on blockchain data. The protocol design pays infrastructure operators for the work they do through micro-payments, while users benefit from reduced storage costs. This paper presents the technical architecture and utility mechanisms of SolanaVault as research infrastructure for blockchain scalability.
 \end{abstract}
 \vfill
 \end{titlepage}
+
+\noindent\fbox{\parbox{0.95\linewidth}{\textbf{Updated December 2026: token design withdrawn.} The earlier VAULT token design in this paper (supply, allocations including investor, team and sale allocations, TGE, initial price, burns, staker APY and fee capture for token holders) has been withdrawn. No token has been launched or sold. Whether SolanaVault ever has a token is for the community to decide by consensus, once it is ready for mainnet. Any token would be earned through contribution or protocol work and never sold, with no team, advisor or investor allocation, and the maintainer bound by the same rules as every contributor. Cryptuon Research is community-driven, with no company or legal entity behind it; a DAO will be formed as the community grows.}}
 
 \tableofcontents
 \newpage
@@ -83,63 +85,19 @@ While the traditional blockchain trilemma [1] addresses security, decentralizati
 
 \noindent\textbf{Utility}: Node operators, developers, and archival services gain immediate cost reductions without sacrificing data integrity or query capabilities.
 
-\noindent\textbf{Tokenomics}: The VAULT token creates aligned incentives where compression providers earn proportional to the storage savings they deliver to the network.
+\noindent\textbf{Operator economics}: In the design, compression providers are paid in proportion to the storage savings they deliver to the network.
 
 % ==============================================================================
-\section{Investment Thesis}
+\section{Motivation}
 % ==============================================================================
-
-\subsection{Market Opportunity}
-
-The blockchain data infrastructure market represents a \textbf{\$15+ billion annual opportunity} [17, 23]. Current solutions are fundamentally broken:
-
-\begin{table}[h]
-\centering
-\begin{tabular}{@{}lrr@{}}
-\toprule
-\textbf{Competitor} & \textbf{Market Cap} & \textbf{Compression} \\
-\midrule
-Filecoin (FIL) & \$2.1B & None (1:1) \\
-Arweave (AR) & \$850M & None (1:1) \\
-The Graph (GRT) & \$1.8B & None (indexing only) \\
-\textbf{SolanaVault (VAULT)} & \textbf{TGE} & \textbf{15-25:1} \\
-\bottomrule
-\end{tabular}
-\caption{Competitor valuations vs. SolanaVault's technical advantage [9, 10, 24]}
-\end{table}
-
-\noindent SolanaVault delivers \textbf{15-25x better capital efficiency} than any existing solution. A modest 10\% market penetration implies a \textbf{\$1.5B+ fully diluted valuation}.
-
-\subsection{Token Value Accrual}
-
-Every network interaction creates direct buy pressure on VAULT:
-
-\begin{enumerate}
-    \item \textbf{Payment Medium}: All fees paid exclusively in VAULT tokens
-    \item \textbf{Deflationary Burns}: 5\% of all fees permanently burned
-    \item \textbf{Staking Requirements}: Operators must stake to participate
-    \item \textbf{Fee Capture}: Token holders earn proportional network revenue
-\end{enumerate}
-
-\subsection{The Flywheel Effect}
-
-\begin{verbatim}
-More Users --> More Fees --> More Burns --> Lower Supply
-     ^                                          |
-     |                                          v
-     +---- Higher Price <-- More Staking <------+
-\end{verbatim}
-
-As network usage grows, token scarcity increases while staking rewards improve—creating a self-reinforcing cycle of value appreciation.
 
 \subsection{Why Now?}
 
 \begin{itemize}
     \item Solana data growing 150\%+ annually [14, 16]
-    \item No existing solution addresses compression
-    \item RPC providers desperately need cost reduction [21, 22]
-    \item First-mover advantage in blockchain-specific compression
-    \item \textbf{Core technology already built}—launching Q1 2026
+    \item No existing open solution focuses on blockchain-specific compression
+    \item RPC providers need cost reduction [21, 22]
+    \item Core compression technology is under active open-source development; it has not been deployed to mainnet
 \end{itemize}
 
 % ==============================================================================
@@ -176,7 +134,7 @@ High infrastructure costs create natural monopolies [17, 23]:
 
 \noindent\textbf{Utility}: By reducing the barrier to operating full nodes, SolanaVault enables a broader set of participants to contribute to network decentralization.
 
-\noindent\textbf{Tokenomics}: Economic incentives ensure that as data volumes grow, the network of compression providers scales proportionally, preventing centralization.
+\noindent\textbf{Operator economics}: Paying operators for verified work is intended to let the network of compression providers scale with data volumes, preventing centralization.
 
 % ==============================================================================
 \section{Technical Architecture}
@@ -212,7 +170,7 @@ Compression Performance:
 
 \noindent\textbf{Utility}: Applications query compressed data directly through the proxy layer without decompression overhead. Hot data paths use streaming decompression for sub-millisecond latency.
 
-\noindent\textbf{Tokenomics}: Compression providers stake VAULT tokens proportional to their storage capacity. Higher compression ratios earn premium rewards, incentivizing algorithmic innovation.
+\noindent\textbf{Operator economics}: As a design idea, compression providers could post a bond proportional to their storage capacity, slashable for misbehaviour. Operators are paid for the storage savings they deliver; there are no token-holder returns.
 
 \subsection{Network Layer}
 
@@ -242,7 +200,7 @@ A Kademlia-based Distributed Hash Table (DHT) [3] enables:
 
 \noindent\textbf{Utility}: Developers connect using standard Solana RPC calls. The network transparently routes requests to optimal data sources.
 
-\noindent\textbf{Tokenomics}: Discovery nodes earn routing fees for successful query resolution. Reputation scores weight earnings, rewarding reliable operators.
+\noindent\textbf{Operator economics}: Discovery nodes are paid routing fees for successful query resolution. Reputation scores weight earnings, rewarding reliable operators.
 
 \subsection{Consensus Layer}
 
@@ -271,7 +229,7 @@ Where challenges are unpredictable and require actual data access to compute, pr
 
 \noindent\textbf{Utility}: Users can cryptographically verify that their data is stored correctly without trusting individual providers.
 
-\noindent\textbf{Tokenomics}: Consensus participants stake VAULT tokens. Honest behavior earns staking rewards; provable misbehavior triggers slashing up to 100\% of stake.
+\noindent\textbf{Operator economics}: As a design idea, consensus participants post a bond that secures the protocol; provable misbehavior triggers slashing up to 100\% of the bond. Operators are paid for consensus work, not for holding a stake, and there are no token-holder returns.
 
 \subsection{Economic Layer}
 
@@ -290,148 +248,17 @@ Gateways serve as monetized access points to the network:
 
 \noindent\textbf{Utility}: A single configuration change points applications to SolanaVault gateways, immediately reducing their infrastructure costs.
 
-\noindent\textbf{Tokenomics}: Gateway operators earn 95\% of request fees; 5\% funds protocol development. Volume-based pricing rewards high-usage applications.
+\noindent\textbf{Operator economics}: Gateway operators earn 95\% of request fees; 5\% funds protocol development. Volume-based pricing rewards high-usage applications.
 
 % ==============================================================================
-\section{Tokenomics}
+\section{Token design (withdrawn)}
 % ==============================================================================
 
-The VAULT token is designed for \textbf{maximum value accrual} to holders through multiple compounding mechanisms [18, 19].
+The earlier token design for SolanaVault (the VAULT token, including its supply, allocations to the team, investors and sales, TGE and initial price, fee burns, staker APY tables, early-staker multipliers and fee capture for token holders) has been withdrawn. No token has been launched or sold.
 
-\subsection{Revenue Projections}
+Whether SolanaVault ever has a token is for the community to decide by consensus, once it is ready for mainnet. Any token would be earned through contribution or protocol work and never sold, with no team, advisor or investor allocation, and the maintainer bound by the same rules as every contributor. Cryptuon Research is community-driven, with no company or legal entity behind it; a DAO will be formed as the community grows.
 
-Based on conservative market penetration estimates:
-
-\begin{table}[h]
-\centering
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-\textbf{Year} & \textbf{Network Revenue} & \textbf{Tokens Burned} & \textbf{Staker APY} \\
-\midrule
-Year 1 & \$5M & 2.5M VAULT & 15-25\% \\
-Year 2 & \$25M & 12.5M VAULT & 25-40\% \\
-Year 3 & \$100M & 50M VAULT & 35-60\% \\
-Year 5 & \$500M & 250M VAULT & 40-80\% \\
-\bottomrule
-\end{tabular}
-\caption{Projected network revenue and token burns}
-\end{table}
-
-\noindent With a 1B token supply, Year 3 burns alone remove \textbf{5\% of total supply permanently}.
-
-\subsection{Deflationary Mechanics}
-
-\textbf{Every transaction burns tokens forever:}
-
-\begin{itemize}
-    \item \textbf{5\% of ALL fees} permanently burned (not sent to treasury—destroyed)
-    \item \textbf{Slashing burns}: Misbehaving operators lose stake to burn address
-    \item \textbf{No inflation}: Fixed supply, no new minting ever
-    \item \textbf{Compounding scarcity}: Burns accelerate as network grows
-\end{itemize}
-
-\noindent At projected Year 5 usage, \textbf{25\%+ of total supply will be permanently destroyed}.
-
-\subsection{Staking Rewards}
-
-\subsubsection{Projected APY by Participation Type}
-
-\begin{table}[h]
-\centering
-\begin{tabular}{@{}lrr@{}}
-\toprule
-\textbf{Role} & \textbf{Min Stake} & \textbf{Projected APY} \\
-\midrule
-Passive Staking (Delegation) & 100 VAULT & 12-20\% \\
-Gateway Operator & 50,000 VAULT & 25-45\% \\
-Storage Provider & 10,000/TB & 35-60\% \\
-Consensus Validator & 100,000 VAULT & 40-80\% \\
-\bottomrule
-\end{tabular}
-\caption{Staking tiers and projected returns}
-\end{table}
-
-\noindent APY increases with network usage—early stakers benefit most as the network scales.
-
-\subsubsection{Early Adopter Bonuses}
-
-\begin{itemize}
-    \item \textbf{Genesis Stakers} (first 90 days): 2x reward multiplier
-    \item \textbf{Long-term Lock} (12+ months): 1.5x reward multiplier
-    \item \textbf{Bootstrap Providers} (first 50 nodes): 3x rewards for 6 months
-\end{itemize}
-
-\subsection{Fee Capture Mechanism}
-
-100\% of network fees flow to token holders and burns:
-
-\begin{table}[h]
-\centering
-\begin{tabular}{@{}lr@{}}
-\toprule
-\textbf{Destination} & \textbf{Percentage} \\
-\midrule
-Storage Providers & 60\% \\
-Gateway Operators & 20\% \\
-Passive Stakers & 10\% \\
-\textbf{Permanent Burn} & \textbf{5\%} \\
-Protocol Treasury & 5\% \\
-\bottomrule
-\end{tabular}
-\caption{Fee distribution (90\% direct to stakers)}
-\end{table}
-
-\noindent \textbf{Key insight}: 90\% of all revenue goes directly to token stakers. This is not yield farming with printed tokens—these are \textbf{real protocol revenues}.
-
-\subsection{Token Distribution}
-
-\begin{table}[h]
-\centering
-\begin{tabular}{@{}lrll@{}}
-\toprule
-\textbf{Allocation} & \textbf{\%} & \textbf{Vesting} & \textbf{Circulating at TGE} \\
-\midrule
-Network Rewards & 40\% & 10 years linear & 0\% \\
-Team & 20\% & 4 years, 1yr cliff & 0\% \\
-Investors & 15\% & 3 years, 6mo cliff & 0\% \\
-Treasury & 15\% & Governance & 0\% \\
-Community/Airdrop & 10\% & Immediate & \textbf{10\%} \\
-\bottomrule
-\end{tabular}
-\caption{Token allocation—only 10\% circulating at launch}
-\end{table}
-
-\noindent \textbf{Maximum scarcity at launch}: Only 10\% of tokens circulate at TGE. Team and investor tokens fully locked for 6-12 months.
-
-\subsection{Token Value Drivers}
-
-Clear mechanisms that drive VAULT price appreciation:
-
-\begin{enumerate}
-    \item \textbf{Mandatory Usage}: All network fees paid in VAULT (constant buy pressure)
-    \item \textbf{Staking Lockup}: 70\%+ of supply expected staked (reduced selling pressure)
-    \item \textbf{Deflationary Burns}: 5\% of fees + slashing permanently destroyed
-    \item \textbf{Real Yield}: Revenue from actual usage, not inflation
-    \item \textbf{Network Effects}: More users = more fees = more burns = higher APY
-    \item \textbf{Operator Requirements}: Storage providers must buy and stake VAULT
-\end{enumerate}
-
-\subsection{Comparison to Competitors}
-
-\begin{table}[h]
-\centering
-\begin{tabular}{@{}lccc@{}}
-\toprule
-\textbf{Metric} & \textbf{VAULT} & \textbf{FIL} & \textbf{AR} \\
-\midrule
-Staking APY & 15-80\% & 0\% & 0\% \\
-Token Burns & Yes (5\%) & No & No \\
-Revenue Share & 90\% & 0\% & 0\% \\
-Real Yield & Yes & No & No \\
-\bottomrule
-\end{tabular}
-\caption{VAULT tokenomics vs. competitors [9, 10]}
-\end{table}
+What remains in this paper is protocol design: operators are paid for the storage, routing, consensus and gateway work they perform, and operator bonds with slashing are described as a design idea for securing the protocol, with no token-holder returns.
 
 % ==============================================================================
 \section{Security Analysis}
@@ -461,7 +288,7 @@ SolanaVault considers the following adversaries:
 \subsubsection{Economic Security}
 
 \begin{itemize}
-    \item Staking requirements make attacks expensive
+    \item Slashable operator bonds (a design idea) make attacks expensive
     \item Slashing makes misbehavior costly
     \item Reputation systems build long-term accountability
 \end{itemize}
@@ -478,7 +305,7 @@ SolanaVault considers the following adversaries:
 
 \noindent\textbf{Utility}: Users can independently verify data integrity without trusting the network.
 
-\noindent\textbf{Tokenomics}: Security deposits create economic barriers to attacks, with costs exceeding potential gains.
+\noindent\textbf{Operator economics}: Slashable operator bonds (a design idea) are intended to make attacks cost more than they could gain.
 
 % ==============================================================================
 \section{Use Cases}
@@ -502,7 +329,7 @@ SolanaVault considers the following adversaries:
 
 \textbf{Result}: Pay-per-query model eliminates fixed infrastructure costs.
 
-\noindent\textbf{Tokenomics}: Volume discounts reward high-usage analytics workloads.
+\noindent\textbf{Pricing}: Usage-based pricing could reduce per-request cost for high-volume analytics workloads.
 
 \subsection{Validator Operators}
 
@@ -532,7 +359,7 @@ SolanaVault considers the following adversaries:
 
 \textbf{Result}: Predictable costs that scale with application usage.
 
-\noindent\textbf{Tokenomics}: Micro-payments enable fine-grained cost control.
+\noindent\textbf{Pricing}: Micro-payments enable fine-grained cost control.
 
 % ==============================================================================
 \section{Competitive Analysis}
@@ -575,17 +402,12 @@ Pay-per-use & Yes & No & No & Yes \\
 \begin{itemize}
     \item Private testnet with 10+ internal nodes
     \item Public testnet launch with faucet
-    \item Security audits (Trail of Bits, OtterSec)
-    \item Bug bounty program (\$500K pool)
+    \item Independent security audit (required before any mainnet deployment)
+    \item Bug bounty program
 \end{itemize}
 
-\textbf{Token Events:}
-\begin{itemize}
-    \item Testnet incentive program (earn allocation through testing)
-    \item Community airdrop snapshot criteria announced
-\end{itemize}
 
-\subsection{Phase 2: Mainnet \& TGE (Q1 2026)}
+\subsection{Phase 2: Mainnet (only if the community reaches consensus)}
 
 \textbf{Technical Milestones:}
 \begin{itemize}
@@ -604,14 +426,8 @@ Pay-per-use & Yes & No & No & Yes \\
     \item 99.9\% uptime SLA guarantees
 \end{itemize}
 
-\textbf{Token Events:}
-\begin{itemize}
-    \item \textbf{Token Generation Event (TGE)}
-    \item Community airdrop distribution (10\% supply)
-    \item Genesis staking launch (2x multiplier for 90 days)
-    \item DEX liquidity provision (Raydium, Orca)
-    \item CEX listings (Tier 2 exchanges)
-\end{itemize}
+\noindent No token event is planned. Mainnet, and whether there is any token at all, are for the community to decide by consensus.
+
 
 \subsection{Phase 3: Ecosystem Growth (Q2-Q3 2026)}
 
@@ -632,14 +448,6 @@ Pay-per-use & Yes & No & No & Yes \\
     \item Academic access program launch [15]
 \end{itemize}
 
-\textbf{Token Events:}
-\begin{itemize}
-    \item First investor token unlock (6-month cliff)
-    \item Governance module activation
-    \item CEX listings (Tier 1 exchanges: Binance, Coinbase)
-    \item Staking rewards reach projected 25-40\% APY
-    \item First major token burn milestone (1M+ VAULT)
-\end{itemize}
 
 \subsection{Phase 4: Scale \& Expansion (Q4 2026+)}
 
@@ -660,21 +468,12 @@ Pay-per-use & Yes & No & No & Yes \\
     \item Enterprise SLA tiers
 \end{itemize}
 
-\textbf{Token Events:}
-\begin{itemize}
-    \item Team token unlock begins (1-year cliff)
-    \item Full governance decentralization
-    \item Staking rewards reach 35-60\% APY
-    \item 50M+ VAULT burned (5\%+ of supply)
-    \item Potential token buyback program from treasury
-\end{itemize}
 
 \subsection{Long-term Vision (2027+)}
 
 \begin{itemize}
     \item Become the default storage layer for all major blockchains
     \item 1B+ daily requests, \$500M+ annual revenue
-    \item 25\%+ of token supply permanently burned
     \item Fully decentralized, community-governed protocol
 \end{itemize}
 
@@ -687,14 +486,14 @@ Pay-per-use & Yes & No & No & Yes \\
 SolanaVault follows a progressive decentralization model:
 
 \begin{enumerate}
-    \item \textbf{Launch}: Core team controls protocol upgrades
-    \item \textbf{Maturation}: Governance council with veto power
-    \item \textbf{Decentralization}: Full token-holder governance
+    \item \textbf{Now}: Decisions are made by community consensus among contributors
+    \item \textbf{Launch}: Admin authorities held by a public multisig
+    \item \textbf{Decentralization}: A DAO, formed as the community grows
 \end{enumerate}
 
 \subsection{Governance Scope}
 
-Token holders vote on:
+The community decides on:
 
 \begin{itemize}
     \item Fee parameter adjustments
@@ -704,9 +503,7 @@ Token holders vote on:
     \item Protocol upgrades
 \end{itemize}
 
-\noindent\textbf{Tokenomics}: Voting power proportional to staked tokens, with quadratic voting to limit plutocratic control.
-
-\noindent\textbf{Utility}: Active governance participation earns additional staking rewards.
+\noindent\textbf{Governance}: Voting mechanics are for the community to define; no voting power is sold, and governance participation carries no financial reward.
 
 % ==============================================================================
 \section{Conclusion}
@@ -714,7 +511,7 @@ Token holders vote on:
 
 SolanaVault addresses the critical challenge of blockchain data sustainability through a novel combination of advanced compression, decentralized infrastructure, and aligned economic incentives. By achieving 15-25:1 compression ratios while maintaining query performance, the protocol enables a new paradigm for blockchain data management.
 
-The VAULT token creates a self-sustaining ecosystem where:
+The protocol design aims for an ecosystem where:
 
 \begin{itemize}
     \item \textbf{Users} benefit from reduced costs and maintained data access
@@ -791,13 +588,13 @@ As blockchain networks continue to grow, sustainable data management becomes not
 \section*{Disclaimer}
 % ==============================================================================
 
-This whitepaper is for informational purposes only and does not constitute financial advice. The VAULT token may be considered a security in certain jurisdictions. Prospective participants should conduct their own due diligence and consult legal and financial advisors. Technical specifications are subject to change as development progresses.
+This whitepaper is a research document. It is not an offer of any token or financial product: there is no VAULT token, and none has been launched or sold. Technical specifications are subject to change as development progresses.
 
 \vspace{1cm}
 \begin{center}
-\textbf{Contact}: team@solanavault.io\\
-\textbf{Website}: https://solanavault.io\\
-\textbf{GitHub}: https://github.com/solanavault
+\textbf{Project}: Cryptuon Research (community-driven, no company or legal entity)\\
+\textbf{Website}: https://solanavault.cryptuon.com\\
+\textbf{GitHub}: https://github.com/cryptuon/solanavault
 \end{center}
 
 \end{document}

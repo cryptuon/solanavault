@@ -88,7 +88,6 @@ The core library is organized into 5 main layers:
 4. **Economics Layer** (`src/economics/`)
    - **Staking System**: `staking.rs` - Token staking, performance scoring, slashing
    - **Reward Distribution**: `rewards.rs` - Performance-based reward calculation
-   - **APY**: 8-15% based on performance metrics
 
 5. **Data Layer** (`src/data/`)
    - **SolanaBlockClient**: Interfaces with Solana RPC for block data

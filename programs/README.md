@@ -1,6 +1,8 @@
 # SolanaVault Smart Contracts
 
-On-chain Solana programs implementing the VAULT tokenomics.
+Draft on-chain Solana programs (unaudited research code, not deployable).
+
+> **Updated December 2026:** The earlier VAULT token design has been withdrawn ([notice](https://docs.cryptuon.com/solanavault/architecture/tokenomics/)). Whether SolanaVault ever has a token is for the community to decide by consensus, once it is ready for mainnet. Any token would be earned through contribution or protocol work and never sold, with no team, advisor or investor allocation, and the maintainer bound by the same rules as every contributor. Cryptuon Research is community-driven, with no company or legal entity behind it; a DAO will be formed as the community grows. These programs are not a token plan.
 
 ## Programs
 

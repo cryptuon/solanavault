@@ -1,5 +1,7 @@
 # SolanaVault Economics
 
+> **Updated December 2026:** The earlier VAULT token design has been withdrawn ([notice](https://docs.cryptuon.com/solanavault/architecture/tokenomics/)). Whether SolanaVault ever has a token is for the community to decide by consensus, once it is ready for mainnet. Any token would be earned through contribution or protocol work and never sold, with no team, advisor or investor allocation, and the maintainer bound by the same rules as every contributor. Cryptuon Research is community-driven, with no company or legal entity behind it; a DAO will be formed as the community grows. This is a historical research note; its token model (inflation, burns, block rewards to stakers) is withdrawn.
+
 ## Overview
 The economics layer of SolanaVault implements a cryptoeconomic system that incentivizes reliable data storage and fast retrieval while ensuring network security through staking and slashing mechanisms.
 
@@ -18,10 +20,7 @@ The economics layer of SolanaVault implements a cryptoeconomic system that incen
 - **Priority**: Higher reputation miners get priority for retrieval requests
 
 ### Token Model
-- **Token Utility**: Used for staking, paying for retrievals, and receiving rewards
-- **Inflation**: Controlled token inflation to fund storage rewards
-- **Burn**: Transaction fees are partially burned to create deflationary pressure
-- **Distribution**: Initial distribution through genesis, then through mining rewards
+Withdrawn (December 2026). There is no token; see the notice above.
 
 ## Staking Mechanism
 

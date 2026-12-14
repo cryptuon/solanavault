@@ -162,5 +162,5 @@ No performance figures are published yet. Earlier versions of this page quoted r
 - [Installation](guides/installation.md) - Detailed installation instructions
 - [Architecture Overview](architecture/overview.md) - Deep dive into how it works
 - [Smart Contracts](architecture/smart-contracts.md) - On-chain Solana programs
-- [Tokenomics](architecture/tokenomics.md) - Token distribution and economics
+- [Token notice](architecture/tokenomics.md) - The earlier token design has been withdrawn
 - [API Reference](reference/api.md) - Complete API documentation

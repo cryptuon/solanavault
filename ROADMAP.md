@@ -30,7 +30,7 @@ Three principles constrain every milestone below:
 
 SolanaVault is a prototype. The workspace builds four binaries (`vault-cli`,
 `vault-node`, `vault-rpc-proxy`, `vault-rpc-decentralized`) and has a separate Anchor 0.29
-workspace with tokenomics programs (`vault-token`, `vault-staking`, `vault-rewards`,
+workspace with draft token programs from a withdrawn token design (`vault-token`, `vault-staking`, `vault-rewards`,
 `vault-governance`). A December 2026 review found:
 
 - **Working:** lossless zstd compression through `blockchain-compression`, the local storage

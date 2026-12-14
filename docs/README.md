@@ -50,18 +50,18 @@ SolanaVault is now a **complete decentralized network** with:
 
 ### 🔬 Research & Technical Papers
 - **[Compression Algorithms](research/compression-algorithms.md)** - Technical details on compression algorithms
-- **[Economics Model](research/economics.md)** - Tokenomics and incentive mechanisms
-- **[Tokenomics](../documentation/docs/architecture/tokenomics.md)** - Complete token distribution and vesting
+- **[Economics Model](research/economics.md)** - Incentive mechanisms (historical research note)
+- **[Token notice](../documentation/docs/architecture/tokenomics.md)** - The earlier token design has been withdrawn
 - **[Whitepaper](research/whitepaper/README.md)** - Academic whitepaper and research
 
 ## 💰 Economic Model
 
-SolanaVault operates on a sustainable **pay-per-use model** powered by the **VAULT token**:
+SolanaVault is designed around a **pay-per-use model** (design only).
 
-> **Token Details**: 1B total supply, 40% for network rewards, 14-day unbonding period. See [complete tokenomics](../documentation/docs/architecture/tokenomics.md).
+> **Updated December 2026:** The earlier VAULT token design has been withdrawn ([notice](https://docs.cryptuon.com/solanavault/architecture/tokenomics/)). Whether SolanaVault ever has a token is for the community to decide by consensus, once it is ready for mainnet. Any token would be earned through contribution or protocol work and never sold, with no team, advisor or investor allocation, and the maintainer bound by the same rules as every contributor. Cryptuon Research is community-driven, with no company or legal entity behind it; a DAO will be formed as the community grows.
 
 ### For Developers
-- **Light clients** pay micro-tokens for network access
+- **Light clients** pay per request for network access
 - **Automatic caching** reduces costs for repeated requests
 - **Volume discounts** reward high-usage applications
 - **No infrastructure** required - just use standard Solana APIs

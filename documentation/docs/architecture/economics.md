@@ -2,7 +2,7 @@
 
 SolanaVault implements a sustainable economic model that incentivizes network participation while keeping costs low for users.
 
-> For complete token distribution, vesting schedules, and governance details, see the [Tokenomics Documentation](tokenomics.md).
+> **Updated December 2026:** The earlier VAULT token design (supply, allocations, sales, emissions and burns) has been withdrawn; see the [token notice](tokenomics.md). Whether SolanaVault ever has a token is for the community to decide by consensus, once it is ready for mainnet. This page describes service pricing and operator incentives as design ideas only. Operator staking with slashing to secure the network may remain a design idea, with no returns for token holders.
 
 ---
 
@@ -134,14 +134,16 @@ The network fund supports:
 
 | Allocation | Percentage | Purpose |
 |------------|------------|---------|
-| Protocol Development | 40% | Core team, infrastructure |
+| Protocol Development | 40% | Contributors and infrastructure, as decided by the community |
 | Bug Bounties | 20% | Security researchers |
 | Ecosystem Grants | 30% | Community projects |
 | Emergency Reserve | 10% | Unexpected costs |
 
 ---
 
-## Staking and Consensus Rewards
+## Operator Staking and Consensus Rewards (design idea)
+
+The figures below are illustrative design parameters, not a token plan. Rewards are paid for consensus work, not for holding a token.
 
 ### Staking
 
@@ -319,38 +321,7 @@ Required stake = 12,666,667 / 1000
 
 ## Token Metrics
 
-### Supply
-
-| Metric | Value |
-|--------|-------|
-| Total Supply | 1,000,000,000 VAULT |
-| Circulating (at TGE) | ~80,000,000 VAULT (8%) |
-| Network Rewards | 400,000,000 VAULT (40%) |
-| Ecosystem Fund | 200,000,000 VAULT (20%) |
-| Team & Advisors | 150,000,000 VAULT (15%) |
-| Private Sale | 100,000,000 VAULT (10%) |
-| Public Sale | 50,000,000 VAULT (5%) |
-| Treasury | 70,000,000 VAULT (7%) |
-| Liquidity | 30,000,000 VAULT (3%) |
-
-> See [Tokenomics](tokenomics.md) for complete vesting schedules.
-
-### Emission Schedule
-
-```
-Year 1: 10% of total supply for rewards
-Year 2: 8% of total supply
-Year 3: 6% of total supply
-Year 4+: 4% of total supply (steady state)
-```
-
-### Deflationary Mechanisms
-
-| Mechanism | Effect |
-|-----------|--------|
-| Fee burning | 1% of all fees burned |
-| Slashing | Slashed stakes are burned |
-| Unused funds | Returned to treasury |
+Withdrawn. The earlier VAULT supply, allocation, emission and burn figures have been removed; see the [token notice](tokenomics.md).
 
 ---
 

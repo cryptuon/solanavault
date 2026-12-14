@@ -110,12 +110,12 @@ impl EconomicsTab {
                 ),
             ]),
             Row::new(vec![
-                Cell::from("Base APY"),
+                Cell::from("Base reward rate (sim)"),
                 Cell::from(format!("{:.1}%", staking.base_apy * 100.0))
                     .style(Style::default().fg(Color::Magenta)),
             ]),
             Row::new(vec![
-                Cell::from("Effective APY"),
+                Cell::from("Effective reward rate (sim)"),
                 Cell::from(format!(
                     "{:.1}%",
                     staking.base_apy * staking.performance_score * 100.0

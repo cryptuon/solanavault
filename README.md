@@ -160,7 +160,7 @@ Even once built, SolanaVault would not automatically be the right answer for eve
 - **[vault-rpc-proxy](crates/vault-rpc-proxy/)**: Dual-mode RPC proxy demo (returns synthetic data today, [#6](https://github.com/cryptuon/solanavault/issues/6))
   - `main.rs`: centralized mode
   - `decentralized_main.rs`: decentralized network mode
-- **[programs/](programs/)**: Anchor 0.29 tokenomics programs (separate workspace; not deployable yet, [#4](https://github.com/cryptuon/solanavault/issues/4))
+- **[programs/](programs/)**: Anchor 0.29 draft token and staking programs (research code; the earlier token design is withdrawn, [notice](https://docs.cryptuon.com/solanavault/architecture/tokenomics/); separate workspace; not deployable yet, [#4](https://github.com/cryptuon/solanavault/issues/4))
 
 ## System Requirements
 

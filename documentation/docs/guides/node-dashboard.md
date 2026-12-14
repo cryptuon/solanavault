@@ -113,7 +113,7 @@ Staking and rewards:
 - Own stake and network total
 - Pending rewards
 - Performance score
-- APY (base and effective)
+- Reward rate (design parameter; no yield is offered)
 - Gateway revenue (if applicable)
 
 ---
@@ -322,7 +322,7 @@ ws.onclose = () => {
 | `own_stake` | u64 | This node's stake |
 | `pending_rewards` | u64 | Unclaimed rewards |
 | `performance_score` | f64 | Performance multiplier (0.0-2.0) |
-| `base_apy` | f64 | Base annual yield |
+| `base_apy` | f64 | Simulated reward-rate parameter (design only; no yield is offered) |
 | `total_earned` | u64 | Lifetime rewards |
 
 ### Consensus Metrics

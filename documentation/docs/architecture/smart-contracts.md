@@ -1,12 +1,16 @@
 # Smart Contracts
 
-> On-chain Solana programs implementing the VAULT tokenomics
+> Draft on-chain Solana programs (research code)
+
+!!! warning "Updated December 2026: token design withdrawn"
+
+    The earlier VAULT token design has been withdrawn; see the [token notice](tokenomics.md). These draft programs remain as unaudited research code and are not a token plan. Whether SolanaVault ever has a token is for the community to decide by consensus, once it is ready for mainnet.
 
 ---
 
 ## Overview
 
-SolanaVault's tokenomics are enforced on-chain through four Anchor programs:
+The draft programs are four Anchor programs:
 
 | Program | Purpose | Key Features |
 |---------|---------|--------------|
@@ -524,7 +528,7 @@ pub struct ProposalCreated {
 
 ## Related Documentation
 
-- [Tokenomics](tokenomics.md) - Token distribution and economics
+- [Token notice](tokenomics.md) - The earlier token design has been withdrawn
 - [Economics](economics.md) - Pricing and fee structure
 - [Gateway Operators Guide](../guides/gateway-operators.md) - Earning from fees
 - [Full Node Setup](../guides/full-node.md) - Staking and consensus
