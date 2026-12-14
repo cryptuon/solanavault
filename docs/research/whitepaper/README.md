@@ -6,7 +6,7 @@ This directory contains the academic whitepaper for SolanaVault: "A Revolutionar
 
 The whitepaper presents a comprehensive analysis of SolanaVault's novel approach to blockchain storage, including:
 
-- **Revolutionary Compression**: Multi-stage compression achieving up to 1271:1 ratios on real Solana data
+- **Multi-stage compression**: proposed pipeline. The paper's ratio figures (up to 1271:1) were not achieved; see `IMPLEMENTATION_AUDIT.md` in this folder and https://github.com/cryptuon/solanavault/issues/7
 - **Economic Innovation**: Proof-of-Storage consensus with performance-based rewards
 - **Empirical Validation**: Comprehensive benchmarks demonstrating 96% cost reduction
 - **Security Analysis**: Cryptographic foundations and threat model analysis

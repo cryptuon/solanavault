@@ -1,5 +1,15 @@
 # Frequently Asked Questions
 
+!!! warning "Prototype: figures are design targets, not measurements"
+
+    SolanaVault is an early prototype. Compression ratios, latencies, throughput and
+    savings figures on this page are design targets or were derived from synthetic test
+    blocks. They have not been measured on real Solana data. A reproducible benchmark on
+    post-Alpenglow blocks is tracked in
+    [#7](https://github.com/cryptuon/solanavault/issues/7). The network, consensus,
+    payments and on-chain programs are scaffolding; see the
+    [project status](https://github.com/cryptuon/solanavault#project-status).
+
 Common questions about SolanaVault.
 
 ---
@@ -8,7 +18,7 @@ Common questions about SolanaVault.
 
 ### What is SolanaVault?
 
-SolanaVault is a decentralized blockchain compression and storage network for Solana. It achieves 15-25:1 compression ratios on blockchain data while maintaining full compatibility with standard Solana RPC APIs.
+SolanaVault is a decentralized blockchain compression and storage network for Solana. It aims to store blockchain data compressed while keeping compatibility with standard Solana RPC APIs. It is a prototype; compression ratios have not yet been benchmarked on real data.
 
 ### How does SolanaVault differ from running my own Solana node?
 

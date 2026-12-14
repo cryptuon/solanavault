@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-SolanaVault is a revolutionary blockchain data compression and storage system that achieves 1271:1 compression ratios on Solana data, reducing storage costs by 96%. The system implements a multi-layer architecture with compression algorithms, distributed storage, P2P networking, and token economics.
+SolanaVault is a prototype blockchain data compression and storage system for Solana. An earlier version of this file claimed 1271:1 compression and 96% cost reduction; neither was measured on real data, and the codec behind the ratio is not lossless (see https://github.com/cryptuon/solanavault/issues/3). For current commands and layout, use `AGENTS.md` at the repo root.
 
 ## Build & Development Commands
 
@@ -31,7 +31,7 @@ cargo test test_v1_compression_basic
 
 ### Demo Commands
 ```bash
-# Full compression demo (demonstrates 1271:1 ratio)
+# Full compression demo (synthetic data)
 ./target/release/vault-cli compress-demo --blocks 245000000:245001000
 
 # Deploy compressed data to storage network
@@ -71,7 +71,7 @@ cargo test test_debug_stage_by_stage -- --nocapture
 The core library is organized into 5 main layers:
 
 1. **Compression Layer** (`src/compression/`)
-   - **Production Algorithm**: `production_v3.rs` - 1271:1 compression using PracticalMaxCompression
+   - **`production_v3.rs`**: `PracticalMaxCompression`, experimental and not lossless (#3)
    - **Versioned Algorithms**: `v1.rs` (10:1), `v2.rs` (25:1), `v3.rs` (47:1) for compatibility
    - **Multi-Stage Pipeline**: `stage1/` (structural), `stage2/` (bot intelligence), `stage3/` (ML)
    - **Key Type**: `ProductionCompressor = PracticalMaxCompression`

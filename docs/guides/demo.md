@@ -1,11 +1,17 @@
 # SolanaVault Interactive Demo
 
+> **Prototype: figures are design targets, not measurements.** Compression ratios,
+> latencies and savings figures in this document are design targets or were derived from
+> synthetic test blocks, not real Solana data. A reproducible benchmark is tracked in
+> [#7](https://github.com/cryptuon/solanavault/issues/7). See the
+> [project status](https://github.com/cryptuon/solanavault#project-status) for what works today.
+
 This guide walks you through the SolanaVault demo, showcasing real-world compression performance and distributed storage capabilities.
 
 ## Demo Overview
 
 The demo demonstrates:
-- **Compression Performance**: 15-25:1 ratios on real Solana blocks
+- **Compression Performance**: compression of synthetic demo blocks (real-data benchmark in #7)
 - **Storage Network**: Distributed storage across multiple nodes
 - **RPC Integration**: Seamless API compatibility with existing tools
 - **Performance Analysis**: Cost and speed comparisons

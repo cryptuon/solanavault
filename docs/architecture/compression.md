@@ -1,6 +1,12 @@
 # Compression Pipeline Architecture
 
-SolanaVault achieves **15-25:1 compression ratios** through an intelligent multi-stage pipeline specifically designed for Solana blockchain data. Our approach exploits unique patterns in Solana's transaction structure while maintaining 100% data integrity.
+> **Prototype: figures are design targets, not measurements.** Compression ratios,
+> latencies and savings figures in this document are design targets or were derived from
+> synthetic test blocks, not real Solana data. A reproducible benchmark is tracked in
+> [#7](https://github.com/cryptuon/solanavault/issues/7). See the
+> [project status](https://github.com/cryptuon/solanavault#project-status) for what works today.
+
+SolanaVault is designed to compress Solana data through an intelligent multi-stage pipeline specifically designed for Solana blockchain data. Our approach exploits unique patterns in Solana's transaction structure while maintaining 100% data integrity.
 
 ## Overview
 

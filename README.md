@@ -1,23 +1,42 @@
 # SolanaVault
 
-> **Active development.** SolanaVault is under active development. APIs,
-> schemas, and on-chain layouts may change between releases.
-> Production use at your own risk. Issues and PRs welcome.
+> **Prototype.** SolanaVault is an early prototype, not a working network. The
+> compression path and local storage work; the P2P network, consensus, light
+> client, payments and on-chain programs are scaffolding (see
+> [Project status](#project-status)). Do not deploy it to mainnet or use it with
+> real funds. Issues and PRs welcome.
 
 <div align="center">
-  <h3>🚀 High-Performance Solana Blockchain Compression & Storage</h3>
-  <p><strong>15-25:1 Compression Ratio</strong> | <strong>95% Storage Savings</strong> | <strong>Sub-Millisecond Retrieval</strong></p>
+  <h3>Prototype DePIN storage network for Solana block history</h3>
 
-  [![Compression](https://img.shields.io/badge/compression-15--25%3A1-red.svg)]()
-  [![License](https://img.shields.io/badge/License-MIT-blue.svg)]()
-  [![Status](https://img.shields.io/badge/status-active--development-orange.svg)]()
+  [![CI](https://github.com/cryptuon/solanavault/actions/workflows/ci.yml/badge.svg)](https://github.com/cryptuon/solanavault/actions)
+  [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+  [![Status](https://img.shields.io/badge/status-prototype-orange.svg)](#project-status)
 </div>
 
 **[🌐 Site](https://solanavault.cryptuon.com/) · [📚 Docs](https://docs.cryptuon.com/solanavault/) · [🗺️ Roadmap](./ROADMAP.md) · [🔬 Cryptuon Research](https://github.com/cryptuon)**
 
 ## Overview
 
-SolanaVault is a **decentralized (DePIN) compression and storage network for Solana blockchain data**. It compresses blocks and account history at **15-25:1** and serves them back with **sub-millisecond retrieval** over a peer-to-peer network of independent operators — while the **standard Solana RPC API stays unchanged**. In short: cheaper archival and state storage, faster reads, and no rewrite of the surface your apps already speak.
+SolanaVault is a **prototype of a decentralized (DePIN) compression and storage network for Solana blockchain data**. The goal: compress blocks and account history, hold them across a peer-to-peer network of independent operators, and serve them back through the **standard Solana RPC API**, so archival storage gets cheaper without apps learning a new interface.
+
+Today the repository contains a working compression and local-storage path (zstd via [`blockchain-compression`](https://github.com/cryptuon/blockchain-compression)), node and dashboard binaries, and early scaffolding for the network, consensus, payments and Anchor programs. Compression ratios and retrieval latency have not yet been measured on real blocks; a reproducible benchmark is tracked in [#7](https://github.com/cryptuon/solanavault/issues/7).
+
+## Project status
+
+| Area | State | Tracking |
+|------|-------|----------|
+| Compression (`BlockchainCompressionAdapter`, zstd) | Works, byte-exact roundtrip on test data | [#7](https://github.com/cryptuon/solanavault/issues/7) benchmark |
+| In-house compression pipeline (`v1`-`v3`, `stage1`-`3`, `ProductionCompressor`) | Experimental, **not lossless**; 18 tests ignored | [#3](https://github.com/cryptuon/solanavault/issues/3), [RFC](https://github.com/cryptuon/solanavault/discussions/1) |
+| Local storage node | Works, but double-compresses and stores JSON | [#8](https://github.com/cryptuon/solanavault/issues/8) |
+| RPC proxies | Demo: return synthetic blocks, upstream never called | [#6](https://github.com/cryptuon/solanavault/issues/6) |
+| P2P transport / Kademlia DHT | Scaffolding: no receive loop, routing table never filled | [#10](https://github.com/cryptuon/solanavault/issues/10) |
+| Consensus | Scaffolding: unkeyed hashes as signatures, not verified | [#5](https://github.com/cryptuon/solanavault/issues/5) |
+| Light client and payments | In-memory simulation | [#11](https://github.com/cryptuon/solanavault/issues/11) |
+| Anchor programs (`programs/`) | Not deployable: placeholder IDs, known fund-loss bugs | [#4](https://github.com/cryptuon/solanavault/issues/4) |
+| Upstream versions | Solana 1.18 crates, Anchor 0.29 (current: Agave 4.5, Anchor 1.2) | [#9](https://github.com/cryptuon/solanavault/issues/9) |
+
+The order in which to make these real is open for discussion in [this RFC](https://github.com/cryptuon/solanavault/discussions/2).
 
 ## Why This Matters in 2026
 
@@ -25,7 +44,9 @@ Two forces are colliding on Solana. Throughput keeps climbing, and the **state a
 
 SolanaVault treats blockchain data storage as **shared infrastructure rather than a per-operator cost center**. Instead of every team paying to run — or renting from someone who runs — a full archive node, a **DePIN network of storage operators** holds compressed data cooperatively, earns for serving it, and exposes it through the same RPC methods callers already use. That is the DePIN-storage and state-scaling thesis in one sentence: **push archival and state off the critical path, keep the read surface identical, and let an incentive layer — not a data center — pay for durability.**
 
-This is deliberately narrow. SolanaVault is not a new L1, a new VM, or a replacement RPC dialect. It is the **storage-and-retrieval layer beneath** the RPC you already run. See the [ROADMAP](./ROADMAP.md) for how it gets from working code to production-grade guarantees.
+This is deliberately narrow. SolanaVault is not a new L1, a new VM, or a replacement RPC dialect. It is meant to be the **storage-and-retrieval layer beneath** the RPC you already run. See the [ROADMAP](./ROADMAP.md) for how it gets from prototype to production-grade guarantees.
+
+The data itself is changing too. Since Alpenglow (Votor) activated on Solana mainnet in epoch 1064 on 21 October 2026, validator votes are BLS messages exchanged off-chain rather than vote transactions inside blocks ([solana.com/upgrades/alpenglow](https://solana.com/upgrades/alpenglow)). Any storage or compression figure for Solana history needs to separate pre- and post-Alpenglow blocks.
 
 ## The Problem
 
@@ -37,16 +58,16 @@ Solana's rapid growth creates significant infrastructure challenges:
 - **Centralization**: Over-reliance on a small set of centralized infrastructure providers
 - **Developer access**: Expensive to run full nodes for simple applications
 
-## Our Solution
+## Design goals
 
-SolanaVault creates a **decentralized economy (DePIN)** for blockchain data access:
+SolanaVault is designed as a **decentralized economy (DePIN)** for blockchain data access. These are goals; see [Project status](#project-status) for what exists today.
 
-🌐 **Fully Decentralized Network** - P2P storage operators with NNG transport and Byzantine consensus — no central authority owns the data
-🤖 **Intelligent Compression** - 15-25:1 ratios through multi-stage pipeline optimization, cutting the storage bill for archival and state
-💰 **Economic Incentives** - Pay-per-use model with gateway operators earning revenue for serving reads
-🔌 **Drop-in Compatibility** - Standard Solana RPC API works unchanged; the storage layer changes, the surface does not
-⚡ **Light Client Module** - Embeddable light-client logic so applications can verify network responses without running a full node
-🏗️ **Advanced Architecture** - DHT discovery, reputation systems, automatic replication
+- **Decentralized network**: P2P storage operators with NNG transport and Byzantine consensus, so no central authority owns the data (scaffolding)
+- **Compression**: lossless zstd compression of blocks and account history to cut the storage bill (works; ratios not yet benchmarked)
+- **Economic incentives**: pay-per-use reads, with gateway operators earning for serving them (simulation only)
+- **Drop-in compatibility**: the standard Solana RPC API, so the storage layer changes and the surface does not (proxies are demos today)
+- **Light client module**: embeddable logic so applications can verify responses without a full node (does not verify anything yet)
+- **DHT discovery, reputation and automatic replication** (scaffolding)
 
 ## Quick Start
 
@@ -80,28 +101,15 @@ cargo run --example economics_demo
 # Test compression
 ./target/release/vault-cli compress-demo --blocks 245000000:245001000
 
-# Direct API test
+# Direct API test (the proxy currently returns synthetic block data, see #6)
 curl -X POST http://localhost:3030 \
   -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"getConfirmedBlock","params":[245000000]}'
+  -d '{"jsonrpc":"2.0","id":1,"method":"getBlock","params":[245000000]}'
 ```
 
-## Live Performance Results
+## Performance
 
-Our RPC proxy demonstrates real-world performance:
-
-```
-🚀 Block 244000000 Processing:
-   Original Size: 1,264 bytes
-   Compressed:    146 bytes
-   Ratio:         8.66:1
-
-⚡ Performance Metrics:
-   Compression Time: <1ms
-   Decompression:    13-85μs
-   Storage Savings:  95%+
-   Data Integrity:   100% verified
-```
+No compression-ratio or latency figure is published yet. Earlier versions of this README quoted "15-25:1", "13-85μs" and "95% storage savings". Those numbers came from synthetic blocks (every signature `[0x01; 64]`), not real ledger data, and have been withdrawn. A reproducible benchmark on real post-Alpenglow blocks is tracked in [#7](https://github.com/cryptuon/solanavault/issues/7).
 
 ## How SolanaVault Compares
 
@@ -111,9 +119,9 @@ Honest tradeoffs against the two things teams do today to reach historical and a
 |----------|-------------|--------------|------------------|------------------|
 | **Run your own full archive node** | Very high (raw, uncompressed history on fast disk) | Fast locally | You control it, but it's a single point | Ongoing ops burden; you pay for 100% of the data even if you read 1% |
 | **Centralized RPC provider** | None to you (priced into fees) | Fast, but rate-limited and metered | None — vendor owns availability | Vendor lock-in, egress/credit pricing, trust in a single operator |
-| **SolanaVault (DePIN)** | Low — 15-25:1 compression, shared across operators | Sub-millisecond retrieval on cached paths | P2P operator set, no central authority | A younger network; durability/incentive guarantees are still hardening (see [ROADMAP](./ROADMAP.md)) |
+| **SolanaVault (DePIN), goal** | Lower: compressed and shared across operators (ratio not yet benchmarked, [#7](https://github.com/cryptuon/solanavault/issues/7)) | Local reads from compressed storage; network reads not yet working | P2P operator set, no central authority (planned) | It's a prototype; the network, durability and incentive guarantees do not exist yet (see [Project status](#project-status)) |
 
-SolanaVault is not automatically the right answer for every workload. If you already run archive nodes at scale and are happy with the cost, the win is smaller. The gains are largest for teams that read historical/account data heavily but don't want to own an archive node — and for the DePIN thesis that no single party *should* own it.
+Even once built, SolanaVault would not automatically be the right answer for every workload. If you already run archive nodes at scale and are happy with the cost, the win is smaller. The gains are largest for teams that read historical/account data heavily but don't want to own an archive node — and for the DePIN thesis that no single party *should* own it.
 
 ## Decentralized Network Architecture
 
@@ -133,7 +141,7 @@ SolanaVault is not automatically the right answer for every workload. If you alr
 │ • μs Latency    │ • Auto-Discovery│ • Economic Incentives      │
 ├─────────────────┼─────────────────┼─────────────────────────────┤
 │ Compression     │ Memory Mgmt     │ Storage Network             │
-│ • 15-25:1 Ratio │ • Smart Caching │ • Distributed Replication  │
+│ • zstd (lossless)│ • Smart Caching │ • Distributed Replication  │
 │ • ML Optimization│ • Payment Channels│ • Consensus Rewards       │
 │ • Pattern Recognition│ • Cost Optimization│ • Automatic Scaling    │
 └─────────────────┴─────────────────┴─────────────────────────────┘
@@ -141,33 +149,23 @@ SolanaVault is not automatically the right answer for every workload. If you alr
 
 ## Core Components
 
-- **[vault-core](crates/vault-core/)**: Complete decentralized network implementation
-  - P2P networking with NNG transport
-  - Kademlia DHT for peer discovery
-  - Byzantine consensus for data integrity
-  - Economic incentive systems
-  - Light client and gateway implementations
+- **[vault-core](crates/vault-core/)**: core library (compression and storage work; network modules are scaffolding)
+  - P2P networking with NNG transport (prototype)
+  - Kademlia DHT for peer discovery (prototype)
+  - Byzantine consensus for data integrity (prototype, no real signatures yet)
+  - Economic incentive systems (simulation)
+  - Light client and gateway (simulation)
 - **[vault-cli](crates/vault-cli/)**: Network tools and compression demos
 - **[vault-node](crates/vault-node/)**: Full storage node with consensus participation
-- **[vault-rpc-proxy](crates/vault-rpc-proxy/)**: Dual-mode RPC proxy
-  - `main.rs`: Legacy centralized mode
-  - `decentralized_main.rs`: **New decentralized network mode**
-
-## Key Features
-
-✅ **Fully Decentralized**: True P2P network with no central authority
-✅ **Economic Incentives**: Pay-per-use model with operator revenue
-✅ **Drop-in Compatible**: Standard Solana RPC API unchanged
-✅ **Light Client Module**: Embeddable light-client verification logic — no full node required
-✅ **Proven Compression**: 15-25:1 ratios on real Solana data
-✅ **High Performance**: NNG transport with microsecond latency
-✅ **Data Integrity**: Byzantine consensus with cryptographic verification
-✅ **Automatic Scaling**: DHT discovery and replication
-✅ **Cost Effective**: 95%+ reduction vs. running full nodes
+- **[vault-rpc-proxy](crates/vault-rpc-proxy/)**: Dual-mode RPC proxy demo (returns synthetic data today, [#6](https://github.com/cryptuon/solanavault/issues/6))
+  - `main.rs`: centralized mode
+  - `decentralized_main.rs`: decentralized network mode
+- **[programs/](programs/)**: Anchor 0.29 tokenomics programs (separate workspace; not deployable yet, [#4](https://github.com/cryptuon/solanavault/issues/4))
 
 ## System Requirements
 
-- **Rust**: 1.70.0 or later
+- **Rust**: current stable (dependencies resolve to versions that need roughly 1.85-1.88; an exact MSRV is tracked in [#12](https://github.com/cryptuon/solanavault/issues/12))
+- **System packages**: `cmake`, `pkg-config`, `libssl-dev` (for the `nng` and OpenSSL builds)
 - **Memory**: 4GB+ recommended for production workloads
 - **Storage**: SSD recommended for optimal performance
 - **Network**: Stable internet connection for blockchain data access
@@ -177,14 +175,14 @@ SolanaVault is not automatically the right answer for every workload. If you alr
 ```bash
 # Prerequisites
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-rustc --version  # Ensure 1.70+
+rustup update stable
 
 # Clone and build
 git clone https://github.com/cryptuon/solanavault.git
 cd solanavault
 cargo build --release
 
-# Run comprehensive tests
+# Run the tests (what CI runs)
 cargo test --workspace
 
 # Start development node
@@ -220,19 +218,9 @@ In-repo references:
 ### 👨‍💻 Development
 - **[Contributing](docs/development/contributing.md)** - Contribution guidelines
 
-## Performance Benchmarks
-
-| Metric | Value | Description |
-|--------|-------|-------------|
-| Compression Ratio | 15-25:1 | Typical range on Solana blocks |
-| Decompression Speed | 13-85μs | Per block decompression time |
-| Cache Hit Rate | >90% | L1/L2/L3 combined hit rate |
-| Storage Savings | 95%+ | Compared to raw blockchain data |
-| Memory Efficiency | 80-95% | Active memory utilization |
-
 ## Contributing
 
-We welcome contributions from the community! Please read our [Contributing Guide](docs/development/contributing.md) for details on:
+We welcome contributions. Open work is on the [roadmap board](https://github.com/orgs/cryptuon/projects/1) and in issues labelled [`good first issue`](https://github.com/cryptuon/solanavault/labels/good%20first%20issue) and [`agent-ready`](https://github.com/cryptuon/solanavault/labels/agent-ready). Start with [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md); the longer [Contributing Guide](docs/development/contributing.md) covers:
 
 - Code style and conventions
 - Testing requirements
@@ -246,8 +234,7 @@ Licensed under the **MIT** license (see [`LICENSE`](./LICENSE)).
 ---
 
 <div align="center">
-  <strong>Built for developers. Tested on real Solana blockchain data.</strong><br/>
-  <em>Open source, under active development. Issues and PRs welcome.</em>
+  <em>Open source prototype, under active development. Issues and PRs welcome.</em>
 </div>
 
 ---

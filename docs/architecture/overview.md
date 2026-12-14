@@ -1,5 +1,11 @@
 # SolanaVault Architecture Overview
 
+> **Prototype: figures are design targets, not measurements.** Compression ratios,
+> latencies and savings figures in this document are design targets or were derived from
+> synthetic test blocks, not real Solana data. A reproducible benchmark is tracked in
+> [#7](https://github.com/cryptuon/solanavault/issues/7). See the
+> [project status](https://github.com/cryptuon/solanavault#project-status) for what works today.
+
 ## Introduction
 
 SolanaVault is a high-performance blockchain compression and storage network that provides efficient storage and retrieval of Solana blockchain data with extreme compression ratios while maintaining perfect data integrity.

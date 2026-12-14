@@ -1,5 +1,11 @@
 # SolanaVault Documentation
 
+> **Prototype: figures are design targets, not measurements.** Compression ratios,
+> latencies and savings figures in this document are design targets or were derived from
+> synthetic test blocks, not real Solana data. A reproducible benchmark is tracked in
+> [#7](https://github.com/cryptuon/solanavault/issues/7). See the
+> [project status](https://github.com/cryptuon/solanavault#project-status) for what works today.
+
 Welcome to SolanaVault - a **fully decentralized blockchain compression and storage network** with economic incentives, designed specifically for the Solana ecosystem.
 
 ## 🌐 What's New: Decentralized Network
@@ -108,9 +114,9 @@ curl -H "Authorization: Bearer vault_token" \
 - **Byzantine Consensus** - Data integrity with 2/3 majority agreement
 
 **Compression Performance**:
-- **15-25:1 Compression Ratio** - Real-world Solana block compression
+- **Compression** - lossless zstd compression of Solana blocks (ratio not yet benchmarked)
 - **Sub-millisecond Decompression** - Lightning-fast data retrieval
-- **95% Cost Reduction** - vs. running full archive nodes
+- **Lower storage cost** - goal: cheaper than running full archive nodes (not yet measured)
 - **100% Data Integrity** - Cryptographically verified
 
 ## System Architecture

@@ -2,13 +2,15 @@
 
 **Decentralized Blockchain Compression & Storage Network for Solana**
 
-!!! warning "Under active development"
+!!! warning "Prototype"
 
-    SolanaVault is under active development. APIs, schemas, and on-chain
-    layouts may change. Production use at your own risk.
-    Issues + PRs welcome — see the [GitHub repo](https://github.com/cryptuon/solanavault).
+    SolanaVault is an early prototype, not a working network. Lossless compression
+    (zstd via `blockchain-compression`) and local storage work. The P2P network,
+    consensus, light client, payments and Anchor programs are scaffolding, and the
+    RPC proxies return synthetic data. Do not deploy to mainnet or use real funds.
+    See the [project status](https://github.com/cryptuon/solanavault#project-status).
 
-SolanaVault is a fully decentralized network that provides **15-25:1 compression ratios** on Solana blockchain data with drop-in RPC compatibility and built-in economic incentives.
+SolanaVault is designed as a decentralized network that stores Solana blockchain data compressed and serves it with drop-in RPC compatibility and economic incentives for operators. The figures below are design targets; none has yet been measured on real Solana data ([#7](https://github.com/cryptuon/solanavault/issues/7)).
 
 ---
 
@@ -16,7 +18,7 @@ SolanaVault is a fully decentralized network that provides **15-25:1 compression
 
 | Challenge | SolanaVault Solution |
 |-----------|---------------------|
-| Blockchain data grows exponentially | 15-25:1 compression ratios |
+| Blockchain data grows exponentially | Lossless compression of stored blocks |
 | Centralized infrastructure is a single point of failure | Fully decentralized P2P network |
 | Running nodes is expensive | Light clients with pay-per-use pricing |
 | No economic incentive for operators | Gateway operators earn 95% of fees |
@@ -26,9 +28,8 @@ SolanaVault is a fully decentralized network that provides **15-25:1 compression
 ## Key Features
 
 ### High-Performance Compression
-- **15-25:1** typical compression ratios (up to 30:1 on redundant blocks)
-- **13-85 microseconds** decompression per block
-- Three-stage pipeline optimized for Solana data patterns
+- Lossless zstd compression via `blockchain-compression` (ratios not yet benchmarked on real blocks)
+- An experimental three-stage pipeline that is **not lossless** yet ([#3](https://github.com/cryptuon/solanavault/issues/3))
 
 ### True Decentralization
 - Byzantine Fault Tolerant consensus
@@ -120,15 +121,9 @@ Get started in under 5 minutes:
 
 ---
 
-## Performance Metrics
+## Performance
 
-| Metric | Value |
-|--------|-------|
-| Compression Ratio | 15-25:1 typical |
-| Decompression Speed | 13-85 microseconds/block |
-| Cache Hit Rate | >90% |
-| Storage Savings | 95%+ |
-| Network Throughput | 1000+ queries/second/node |
+No performance figures are published yet. Earlier versions of this page quoted ratios, latencies and throughput derived from synthetic blocks; they have been withdrawn until the benchmark in [#7](https://github.com/cryptuon/solanavault/issues/7) lands.
 
 ---
 

@@ -1,5 +1,11 @@
 # Memory Management Architecture
 
+> **Prototype: figures are design targets, not measurements.** Compression ratios,
+> latencies and savings figures in this document are design targets or were derived from
+> synthetic test blocks, not real Solana data. A reproducible benchmark is tracked in
+> [#7](https://github.com/cryptuon/solanavault/issues/7). See the
+> [project status](https://github.com/cryptuon/solanavault#project-status) for what works today.
+
 SolanaVault implements a sophisticated memory management system designed to maximize performance while efficiently utilizing available system memory. The architecture consists of multiple coordinated components working together to provide optimal memory usage patterns.
 
 ## Overview

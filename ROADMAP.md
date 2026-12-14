@@ -7,8 +7,7 @@
 
 SolanaVault aims to be the **DePIN storage and state-scaling layer for Solana** — the
 place where compressed blocks and account history live, and the network that serves them
-back with sub-millisecond retrieval, without changing the Solana RPC surface applications
-already speak.
+back quickly, without changing the Solana RPC surface applications already speak.
 
 The bet for 2026 and beyond: **throughput growth makes state and history a shared
 infrastructure problem, not a per-operator cost center.** As agentic payments, on-chain
@@ -29,22 +28,29 @@ Three principles constrain every milestone below:
 
 ## Where we are today
 
-The workspace ships four binaries — `vault-cli`, `vault-node`, `vault-rpc-proxy`,
-`vault-rpc-decentralized` — plus the on-chain tokenomics programs
-(`vault-token`, `vault-staking`, `vault-rewards`, `vault-governance`). The core crate
-(`vault-core`) implements P2P networking (NNG transport), Kademlia DHT peer discovery,
-Byzantine consensus for integrity, the multi-stage compression pipeline (15-25:1), and an
-embeddable light-client module. Compression, retrieval latency, and RPC pass-through are
-demonstrable on real Solana data. What is *not* yet production-hardened is the set of
-guarantees a DePIN network needs to be trusted with data at scale — see "Cheapest path to
-production" below.
+SolanaVault is a prototype. The workspace builds four binaries (`vault-cli`,
+`vault-node`, `vault-rpc-proxy`, `vault-rpc-decentralized`) and has a separate Anchor 0.29
+workspace with tokenomics programs (`vault-token`, `vault-staking`, `vault-rewards`,
+`vault-governance`). A December 2026 review found:
+
+- **Working:** lossless zstd compression through `blockchain-compression`, the local storage
+  node, the TUI and web dashboards, and CI.
+- **Scaffolding:** the NNG transport (no receive loop), Kademlia DHT (routing table never
+  populated), consensus (unkeyed hashes as signatures), light client and payments
+  (in-memory), and the RPC proxies (synthetic blocks).
+- **Not deployable:** the Anchor programs (placeholder IDs, fund-loss bugs, see #4).
+- **Unmeasured:** compression ratio and retrieval latency on real data (#7). Earlier
+  "15-25:1" and "sub-millisecond" figures came from synthetic blocks and were withdrawn.
+
+The open question of what to build first is in
+[this RFC](https://github.com/cryptuon/solanavault/discussions/2).
 
 ## Milestones
 
-### M1 — Compression + drop-in RPC (shipped / stabilizing)
-- Multi-stage compression pipeline at 15-25:1 on real blocks
-- `vault-rpc-proxy` serving standard Solana RPC methods over compressed storage
-- Light-client verification module consumed by gateway and proxy
+### M1 — Compression + drop-in RPC (in progress)
+- Lossless compression with a published benchmark on real post-Alpenglow blocks (#7)
+- `vault-rpc-proxy` serving `getBlock` from upstream and from compressed storage (#6)
+- Light-client verification module consumed by gateway and proxy (#11)
 - **Exit criteria:** RPC-compat conformance suite (below) green against a reference validator
 
 ### M2 — Decentralized network hardening (in progress)
@@ -88,8 +94,8 @@ to resist the temptation to build custom infrastructure where existing primitive
   fast for this. Never put compressed block bytes on-chain; they live with operators.
 - **P2P operators on commodity storage.** Target inexpensive high-density disk (spinning
   disk or cheap SSD) for the compressed archive, with an SSD hot tier only for the working
-  set. Because compression is already 15-25:1, the effective cost floor is a fraction of a
-  raw archive node. This is where the DePIN economics come from: operators monetize
+  set. With compression, the effective cost floor is a fraction of a raw archive node
+  (how large a fraction is what the benchmark in #7 will show). This is where the DePIN economics come from: operators monetize
   storage they can source cheaply.
 - **Reuse, don't reinvent.** Kademlia DHT (discovery), NNG (transport), and Solana (ledger
   of record) already exist and are proven. Building bespoke replacements is the fastest way
