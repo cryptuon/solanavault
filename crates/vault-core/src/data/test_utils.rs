@@ -76,6 +76,7 @@ mod tests {
     use tempfile::TempDir;
 
     #[tokio::test]
+    #[ignore = "calls mainnet RPC with a blocking client from a current-thread runtime; see https://github.com/cryptuon/solanavault/issues/15"]
     async fn test_fetch_block_data() {
         env_logger::init();
 
