@@ -164,7 +164,7 @@ Even once built, SolanaVault would not automatically be the right answer for eve
 
 ## System Requirements
 
-- **Rust**: current stable (dependencies resolve to versions that need roughly 1.85-1.88; an exact MSRV is tracked in [#12](https://github.com/cryptuon/solanavault/issues/12))
+- **Rust**: 1.95.0, as pinned in CI. Newer compilers currently fail to build the Solana 1.18 crates ([#9](https://github.com/cryptuon/solanavault/issues/9)), and dependencies need at least about 1.88 ([#12](https://github.com/cryptuon/solanavault/issues/12)).
 - **System packages**: `cmake`, `pkg-config`, `libssl-dev` (for the `nng` and OpenSSL builds)
 - **Memory**: 4GB+ recommended for production workloads
 - **Storage**: SSD recommended for optimal performance
@@ -175,7 +175,7 @@ Even once built, SolanaVault would not automatically be the right answer for eve
 ```bash
 # Prerequisites
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-rustup update stable
+rustup toolchain install 1.95.0 && rustup override set 1.95.0
 
 # Clone and build
 git clone https://github.com/cryptuon/solanavault.git

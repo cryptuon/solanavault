@@ -2,37 +2,48 @@
 
 ## Reporting a vulnerability
 
-If you believe you've found a security vulnerability, please report it privately to **me@dipankar.name** rather than opening a public issue. Expect an initial acknowledgement within 48 hours.
+Please report vulnerabilities privately. **Do not open a public issue.**
+
+1. **Preferred:** use GitHub private vulnerability reporting. Go to the repository's **Security** tab and choose **Report a vulnerability** (https://github.com/cryptuon/solanavault/security/advisories/new).
+2. **Fallback:** email **contact@cryptuon.com** with "SECURITY: solanavault" in the subject.
+
+Expect an initial acknowledgement within a few working days.
 
 When reporting, please include:
 
 - A description of the vulnerability and its potential impact
 - Steps to reproduce, or a proof-of-concept where possible
-- The affected version (or commit) of the project
+- The affected component (crate, binary or Anchor program) and commit
 - Any mitigations or workarounds you've identified
+
+## Current state
+
+SolanaVault is a prototype and nothing is deployed to mainnet. Known weaknesses are tracked in public issues, so you don't need to report them again:
+
+- Anchor program account-validation and PDA bugs (#4)
+- Consensus signatures that are not real signatures (#5)
+- Gateway payment validation that trusts the client (#11)
+
+Please still report anything new privately, especially in `programs/` or in code that handles keys, signatures or payments.
 
 ## Coordinated disclosure
 
 We'll work with you to understand the issue, assess severity, and prepare a fix. We ask that you:
 
 - Give a reasonable window for a fix to land before any public disclosure
-- Avoid testing against shared infrastructure, third-party services, or other users' data
-- Don't use the vulnerability beyond what's needed to demonstrate it
+- Avoid testing against shared infrastructure, public RPC endpoints, third-party services, or other users' data
+- Never use mainnet funds or real wallets to demonstrate an issue; use localnet or devnet
 
-Once a fix is shipped, we're happy to credit the reporter in release notes unless they prefer to remain anonymous.
+Once a fix is shipped, we're happy to credit the reporter in the advisory unless they prefer to remain anonymous.
 
 ## Scope
 
-This policy covers the source code in this repository. It does not cover:
-
-- Third-party dependencies (please report those upstream first)
-- Issues in user infrastructure caused by misconfiguration
-- Vulnerabilities that require physical access to the system
+This policy covers the source code in this repository, including `programs/`. It does not cover third-party dependencies (please report those upstream first, for example to Agave, Anchor or the `nng` crate).
 
 ## Supported versions
 
-This project is under active development. Security fixes are typically applied to the `main` branch and the most recent tagged release. Older versions may not receive backports unless specifically requested.
+Only `main` is supported. There are no releases yet.
 
-## Out-of-scope research
+## Bounty
 
-We don't operate a bug bounty program. Reports are appreciated, and credit is given for valid findings, but we don't offer monetary rewards at this time.
+We don't operate a bug bounty program. Valid findings are credited.
