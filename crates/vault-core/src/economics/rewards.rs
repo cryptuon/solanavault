@@ -8,9 +8,9 @@ use std::collections::HashMap;
 /// Reward distribution system for network participants
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RewardDistribution {
-    /// Total rewards available for distribution
+    /// Rewards not yet distributed. Each epoch pays out of this pool.
     pub total_reward_pool: u64,
-    /// Rewards distributed this epoch
+    /// Rewards distributed in the most recent epoch
     pub distributed_this_epoch: u64,
     /// Performance metrics by node
     pub performance_metrics: HashMap<String, PerformanceMetrics>,
@@ -102,46 +102,53 @@ impl RewardDistribution {
         self.total_reward_pool += amount;
     }
 
-    /// Distribute rewards for the current epoch
+    /// Distribute the reward pool for the current epoch.
+    ///
+    /// Each node with metrics and a stake gets a share proportional to
+    /// `performance_score * stake`. Shares are rounded down, the total never
+    /// exceeds the pool, and what is paid out is removed from the pool, so the
+    /// next epoch distributes only what is left plus anything added since.
     pub fn distribute_epoch_rewards(
         &mut self,
         calculator: &RewardCalculator,
         staked_amounts: &HashMap<String, u64>,
     ) -> Result<HashMap<String, u64>, RewardError> {
         let mut epoch_rewards = HashMap::new();
+
+        // Weight of each eligible node: performance score times stake
+        let mut weights = Vec::new();
+        let mut total_weight = 0.0;
         let mut total_performance_score = 0.0;
-
-        // Calculate total performance score
-        for (node_id, metrics) in &self.performance_metrics {
-            if staked_amounts.contains_key(node_id) {
-                let performance_score = calculator.calculate_performance_score(metrics);
-                total_performance_score += performance_score;
-            }
-        }
-
-        if total_performance_score == 0.0 {
-            return Err(RewardError::NoEligibleNodes);
-        }
-
-        // Distribute rewards proportionally based on performance and stake
-        let available_rewards = self.total_reward_pool.saturating_sub(self.distributed_this_epoch);
 
         for (node_id, metrics) in &self.performance_metrics {
             if let Some(&staked_amount) = staked_amounts.get(node_id) {
                 let performance_score = calculator.calculate_performance_score(metrics);
-                let stake_weight = staked_amount as f64;
-
-                // Calculate reward based on performance and stake
-                let reward_share = (performance_score * stake_weight) / total_performance_score;
-                let node_reward = (available_rewards as f64 * reward_share) as u64;
-
-                epoch_rewards.insert(node_id.clone(), node_reward);
+                let weight = performance_score * staked_amount as f64;
+                total_weight += weight;
+                total_performance_score += performance_score;
+                weights.push((node_id.clone(), weight));
             }
+        }
+
+        if weights.is_empty() || total_weight <= 0.0 {
+            return Err(RewardError::NoEligibleNodes);
+        }
+
+        let available_rewards = self.total_reward_pool;
+        let mut remaining = available_rewards;
+
+        for (node_id, weight) in &weights {
+            let share = weight / total_weight;
+            // Rounded down, and capped so floating-point rounding can never
+            // pay out more than the pool holds.
+            let node_reward = ((available_rewards as f64 * share) as u64).min(remaining);
+            remaining -= node_reward;
+            epoch_rewards.insert(node_id.clone(), node_reward);
         }
 
         // Record the epoch
         let epoch_num = self.reward_history.len() as u64 + 1;
-        let total_distributed: u64 = epoch_rewards.values().sum();
+        let total_distributed = available_rewards - remaining;
 
         let reward_epoch = RewardEpoch {
             epoch: epoch_num,
@@ -151,11 +158,12 @@ impl RewardDistribution {
                 .as_secs(),
             total_distributed,
             node_rewards: epoch_rewards.clone(),
-            avg_performance_score: total_performance_score / self.performance_metrics.len() as f64,
+            avg_performance_score: total_performance_score / weights.len() as f64,
         };
 
         self.reward_history.push(reward_epoch);
-        self.distributed_this_epoch += total_distributed;
+        self.total_reward_pool -= total_distributed;
+        self.distributed_this_epoch = total_distributed;
 
         Ok(epoch_rewards)
     }
@@ -259,4 +267,120 @@ pub enum RewardError {
 
     #[error("Reward calculation failed: {0}")]
     CalculationFailed(String),
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Metrics with uptime, success and proof rates set to `rate` and the
+    /// other inputs at their maximum (score 1.0 when `rate` is 1.0).
+    fn metrics(node_id: &str, rate: f64) -> PerformanceMetrics {
+        PerformanceMetrics {
+            node_id: node_id.to_string(),
+            uptime: rate,
+            avg_response_time: 1_000,
+            success_rate: rate,
+            proof_success_rate: rate,
+            bandwidth_contributed: 1_000_000,
+            storage_provided: 1_000_000_000,
+        }
+    }
+
+    fn setup(nodes: &[(&str, f64)], pool: u64) -> RewardDistribution {
+        let mut distribution = RewardDistribution::new();
+        for (node_id, rate) in nodes {
+            distribution.update_performance_metrics(node_id.to_string(), metrics(node_id, *rate));
+        }
+        distribution.add_to_reward_pool(pool);
+        distribution
+    }
+
+    fn stakes(entries: &[(&str, u64)]) -> HashMap<String, u64> {
+        entries.iter().map(|(id, amount)| (id.to_string(), *amount)).collect()
+    }
+
+    #[test]
+    fn single_node_gets_the_pool_not_a_multiple_of_its_stake() {
+        let calculator = RewardCalculator::new();
+        let mut distribution = setup(&[("a", 1.0)], 10_000);
+
+        let rewards = distribution
+            .distribute_epoch_rewards(&calculator, &stakes(&[("a", 1_000)]))
+            .unwrap();
+
+        assert_eq!(rewards["a"], 10_000);
+        assert_eq!(distribution.total_reward_pool, 0);
+        assert_eq!(distribution.distributed_this_epoch, 10_000);
+    }
+
+    #[test]
+    fn shares_are_proportional_to_score_times_stake_and_never_exceed_the_pool() {
+        let calculator = RewardCalculator::new();
+        let cases: Vec<(Vec<(&str, f64)>, Vec<(&str, u64)>)> = vec![
+            (vec![("a", 1.0)], vec![("a", 7_000)]),
+            (vec![("a", 1.0), ("b", 1.0)], vec![("a", 1_000), ("b", 3_000)]),
+            (
+                vec![("a", 1.0), ("b", 0.5), ("c", 0.25)],
+                vec![("a", 1_000), ("b", 2_000), ("c", 3_000)],
+            ),
+        ];
+
+        for (nodes, staked) in cases {
+            let pool = 1_000_003;
+            let mut distribution = setup(&nodes, pool);
+            let staked = stakes(&staked);
+
+            let rewards = distribution.distribute_epoch_rewards(&calculator, &staked).unwrap();
+
+            let total: u64 = rewards.values().sum();
+            assert!(total <= pool, "{} nodes paid {} from a pool of {}", nodes.len(), total, pool);
+            assert!(pool - total < nodes.len() as u64, "only rounding dust is left");
+
+            let weight = |id: &str| {
+                calculator.calculate_performance_score(&distribution.performance_metrics[id])
+                    * staked[id] as f64
+            };
+            let total_weight: f64 = nodes.iter().map(|(id, _)| weight(id)).sum();
+            for (id, _) in &nodes {
+                let expected = pool as f64 * weight(id) / total_weight;
+                assert!((rewards[*id] as f64 - expected).abs() <= 1.0, "node {}", id);
+            }
+        }
+    }
+
+    #[test]
+    fn later_epochs_pay_what_is_left_in_the_pool() {
+        let calculator = RewardCalculator::new();
+        let staked = stakes(&[("a", 1_000), ("b", 1_000)]);
+        let mut distribution = setup(&[("a", 1.0), ("b", 1.0)], 1_000);
+
+        let first = distribution.distribute_epoch_rewards(&calculator, &staked).unwrap();
+        assert_eq!(first.values().sum::<u64>(), 1_000);
+        assert_eq!(distribution.total_reward_pool, 0);
+
+        distribution.add_to_reward_pool(500);
+        let second = distribution.distribute_epoch_rewards(&calculator, &staked).unwrap();
+        assert_eq!(second.values().sum::<u64>(), 500);
+        assert_eq!(distribution.distributed_this_epoch, 500);
+        assert_eq!(distribution.reward_history.len(), 2);
+    }
+
+    #[test]
+    fn nodes_without_stake_or_metrics_are_not_paid() {
+        let calculator = RewardCalculator::new();
+        let mut distribution = setup(&[("a", 1.0), ("b", 1.0)], 1_000);
+
+        let rewards = distribution
+            .distribute_epoch_rewards(&calculator, &stakes(&[("a", 1_000), ("unknown", 5_000)]))
+            .unwrap();
+
+        assert_eq!(rewards.len(), 1);
+        assert_eq!(rewards["a"], 1_000);
+
+        let mut empty = setup(&[("a", 1.0)], 1_000);
+        assert!(matches!(
+            empty.distribute_epoch_rewards(&calculator, &stakes(&[("unknown", 1_000)])),
+            Err(RewardError::NoEligibleNodes)
+        ));
+    }
 }
