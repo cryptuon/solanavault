@@ -61,6 +61,12 @@ This project follows the [Cryptuon code of conduct](https://github.com/cryptuon/
 - Read the [project status](README.md#project-status) table first: much of the network and on-chain code is a prototype.
 - Organisation-wide guidelines: https://github.com/cryptuon/.github/blob/main/CONTRIBUTING.md
 
+## Releasing
+
+Maintainers only. Move the `[Unreleased]` entries in `CHANGELOG.md` under a new `## [X.Y.Z] - YYYY-MM-DD` heading, bump the workspace version in `Cargo.toml`, and merge that to `main`.
+Then tag the merge commit `vX.Y.Z` and push the tag (`git tag vX.Y.Z && git push origin vX.Y.Z`).
+The release workflow creates the GitHub Release with that `CHANGELOG.md` section as its notes, and fails if the section is missing.
+
 ## Questions
 
 Ask in [Discussions Q&A](https://github.com/cryptuon/solanavault/discussions/categories/q-a) if you're unsure about:
@@ -72,4 +78,4 @@ Ask in [Discussions Q&A](https://github.com/cryptuon/solanavault/discussions/cat
 
 Open design questions are discussed as RFCs in [Ideas](https://github.com/cryptuon/solanavault/discussions/categories/ideas).
 
-Reaching the maintainers privately: **contact@cryptuon.com**. Security issues: see [SECURITY.md](SECURITY.md).
+Reaching the maintainers privately: **contact@cryptuon.com**. Security findings go in public issues with the `security` label (they are public on purpose while the project is pre-launch); see [SECURITY.md](SECURITY.md) for the private option.

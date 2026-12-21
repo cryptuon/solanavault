@@ -2,10 +2,10 @@
 
 ## Reporting a vulnerability
 
-Please report vulnerabilities privately. **Do not open a public issue.**
+SolanaVault is pre-launch. Security findings are tracked in **public issues** on purpose, so that fixes and discussion stay visible.
 
-1. **Preferred:** use GitHub private vulnerability reporting. Go to the repository's **Security** tab and choose **Report a vulnerability** (https://github.com/cryptuon/solanavault/security/advisories/new).
-2. **Fallback:** email **contact@cryptuon.com** with "SECURITY: solanavault" in the subject.
+1. **Default:** open an issue with the `security` label: https://github.com/cryptuon/solanavault/issues/new
+2. **If a finding must stay private** (for example, it affects a deployment someone else runs), use **[Report a vulnerability](https://github.com/cryptuon/solanavault/security/advisories/new)** instead, or email **contact@cryptuon.com** with the subject line `SECURITY: solanavault`.
 
 Expect an initial acknowledgement within a few working days.
 
@@ -24,13 +24,13 @@ SolanaVault is a prototype and nothing is deployed to mainnet. Known weaknesses 
 - Consensus signatures that are not real signatures (#5)
 - Gateway payment validation that trusts the client (#11)
 
-Please still report anything new privately, especially in `programs/` or in code that handles keys, signatures or payments.
+Please report anything new as described above, especially in `programs/` or in code that handles keys, signatures or payments.
 
 ## Coordinated disclosure
 
 We'll work with you to understand the issue, assess severity, and prepare a fix. We ask that you:
 
-- Give a reasonable window for a fix to land before any public disclosure
+- If you reported privately, give a reasonable window for a fix to land before disclosing it publicly
 - Avoid testing against shared infrastructure, public RPC endpoints, third-party services, or other users' data
 - Never use mainnet funds or real wallets to demonstrate an issue; use localnet or devnet
 

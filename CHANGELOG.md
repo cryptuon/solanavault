@@ -1,0 +1,32 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+No version has been tagged yet. SolanaVault is a prototype: the compression path and local storage work; the P2P network, consensus, light client, payments and on-chain programs are scaffolding.
+
+### Added
+
+- Block compression for Solana history, with Stage 1 algorithms and benchmarks on real Solana data.
+- Local storage, a storage node, a CLI and an RPC proxy (`vault-core`, `vault-node`, `vault-cli`, `vault-rpc-proxy`).
+- Anchor program scaffolding under `programs/`.
+- GitHub Actions CI on Rust 1.95.0.
+
+### Changed
+
+- Rewards are paid by score times stake (#37).
+- The VAULT token design was withdrawn from the docs and whitepapers; the project has no token.
+- Unbacked performance claims were removed and the docs state the prototype status.
+- The project is MIT-licensed throughout (manifest, README and LICENSE).
+
+### Fixed
+
+- Stake accounting in `vault-core` economics (#37).
+- A deadlock in `PerformanceTracker::get_latency_stats`.
+- `blockchain-compression` is resolved via git instead of a broken absolute path.
+
+[Unreleased]: https://github.com/cryptuon/solanavault/commits/main
