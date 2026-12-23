@@ -119,6 +119,28 @@ impl StorageNode {
     
     /// Store a compressed block on this node
     pub async fn store_block(&mut self, slot: u64, block_data: &[u8]) -> Result<BlockMetadata, StorageError> {
+        let metadata = self.write_block(slot, block_data).await?;
+        self.save_block_index().await?;
+        Ok(metadata)
+    }
+
+    /// Store a block during bulk ingestion. Call save_block_index at checkpoints
+    /// and before closing the node to make these blocks discoverable on restart.
+    pub async fn store_block_deferred(
+        &mut self,
+        slot: u64,
+        block_data: &[u8],
+    ) -> Result<BlockMetadata, StorageError> {
+        let metadata = self.write_block(slot, block_data).await?;
+        self.compression_workflow.evict_block(slot);
+        Ok(metadata)
+    }
+
+    async fn write_block(
+        &mut self,
+        slot: u64,
+        block_data: &[u8],
+    ) -> Result<BlockMetadata, StorageError> {
         println!("📦 Storing block {} ({} bytes) on node {}", slot, block_data.len(), self.id);
 
         // Check if we already have this block
@@ -165,9 +187,6 @@ impl StorageNode {
         // Update storage tracking
         self.used += compressed_block.compressed_size as u64;
         self.block_index.insert(slot, metadata.clone());
-
-        // Persist index
-        self.save_block_index().await?;
 
         println!("✅ Block {} stored with {:.2}:1 compression ratio", slot, compressed_block.compression_ratio);
 
@@ -281,7 +300,7 @@ impl StorageNode {
     }
 
     /// Save block index to disk
-    async fn save_block_index(&self) -> Result<(), StorageError> {
+    pub async fn save_block_index(&self) -> Result<(), StorageError> {
         let index_file = self.data_dir.join("index.json");
 
         let serialized = serde_json::to_string_pretty(&self.block_index)

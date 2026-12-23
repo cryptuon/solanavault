@@ -2,6 +2,8 @@
 //!
 //! Command-line tools for interacting with the SolanaVault network.
 
+mod import_car;
+
 use clap::Parser;
 use vault_core::compression::{CompressionStrategy, v3::V3Compression};
 use vault_core::storage::{StorageNode, StorageNetwork, ReplicationStrategy};
@@ -17,6 +19,9 @@ struct Cli {
 
 #[derive(Parser)]
 enum Command {
+    /// Stream an Old Faithful CAR file or HTTP(S) URL into local block storage
+    ImportCar(import_car::Args),
+
     /// Compress Solana blocks for demo
     #[clap(name = "compress-demo")]
     CompressDemo {
@@ -59,10 +64,11 @@ enum Command {
     Status,
 }
 
-fn main() {
+fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
     
     match cli.command {
+        Command::ImportCar(args) => import_car::run(args)?,
         Command::CompressDemo { blocks, output } => {
             handle_compress_demo(&blocks, &output);
         },
@@ -82,6 +88,7 @@ fn main() {
             println!("Status command - Not yet implemented");
         },
     }
+    Ok(())
 }
 
 fn handle_compress_demo(blocks: &str, output: &str) {

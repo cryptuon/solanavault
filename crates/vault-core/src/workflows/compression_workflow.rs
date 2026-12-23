@@ -239,6 +239,11 @@ impl CompressionWorkflow {
         Ok(())
     }
 
+    pub(crate) fn evict_block(&mut self, slot: u64) {
+        self.compressed_storage.remove(&slot);
+        self.cache.remove(&slot);
+    }
+
     async fn store_compressed_block(&mut self, block: CompressedBlock) -> Result<(), WorkflowError> {
         // In a real implementation, this would store to disk or distributed storage
         self.compressed_storage.insert(block.slot, block);

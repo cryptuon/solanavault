@@ -19,3 +19,15 @@ anyhow = { workspace = true }
 clap = { workspace = true }
 env_logger = { workspace = true }
 log = { workspace = true }
+reqwest = { workspace = true, features = ["blocking"] }
+solana-sdk.workspace = true
+solana-transaction-status.workspace = true
+solana-storage-proto = "1.18"
+prost = "0.11"
+bincode.workspace = true
+serde_cbor = "0.11"
+serde_bytes = "0.11"
+zstd = "0.13"
+
+[dev-dependencies]
+tempfile.workspace = true

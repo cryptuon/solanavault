@@ -158,6 +158,37 @@ cargo build -p vault-node --features dashboard   # needs crates/vault-node/dashb
 cd programs && anchor build                      # separate Anchor 0.29 workspace (#4, #9)
 ```
 
+### Import Old Faithful history
+
+[Old Faithful](https://github.com/rpcpool/yellowstone-faithful) publishes mainnet archives at
+`https://files.old-faithful.net/<epoch>/epoch-<epoch>.car`. Stream a sample from epoch 950
+or use a local path after downloading the file with `curl -fLO "$url"`.
+
+```sh
+url=https://files.old-faithful.net/950/epoch-950.car
+./target/release/vault-cli import-car --car "$url" --data-dir ./history \
+  --from-slot 410400001 --to-slot 410400010
+```
+
+Both limits are inclusive. The reader scans from the start to recover parent hashes and stops
+at the upper bound. Omit both limits for the whole epoch. Each stored payload is the JSON
+result of `getBlock` with full transactions, rewards, `encoding=json` and
+`maxSupportedTransactionVersion=0`. If the first parent is outside the archive, import it
+into the same directory first or pass its base58 hash with `--previous-blockhash`.
+Otherwise the importer warns and writes a null previous hash. Missing archive timestamps
+and heights remain null. Rewards retain archive order, which can differ from the
+order returned by a public RPC.
+
+Epoch 950 needs 673,160,075,022 bytes for the CAR alone. Streaming avoids this local copy.
+Check another epoch's size in the denominator of `Content-Range` with
+`curl -fsS -r 0-0 -D - -o /dev/null "$url"`. Budget separately for the data directory.
+Sample several thousand slots, divide the reported stored bytes by blocks imported,
+multiply by 432,000 slots for a recent epoch, and allow extra space for variation, the
+index and filesystem overhead. Raw bytes count the uncompressed JSON. Stored bytes count
+the actual block files including their storage wrappers. Skipped slots count gaps between
+observed blocks in range and slots already indexed. Reruns reuse the index, which is
+saved every 4,096 imported blocks and on exit, including after a read error.
+
 ## Project layout
 
 ```text
