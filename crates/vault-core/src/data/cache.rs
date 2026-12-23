@@ -6,13 +6,27 @@ use super::types::{CachedBlock, DataError};
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::SystemTime;
+
+// Historical blocks can be much older than the cache TTL.
+#[derive(serde::Serialize, serde::Deserialize)]
+struct CacheEntry {
+    cached_at: SystemTime,
+    #[serde(flatten)]
+    block: CachedBlock,
+}
+
+impl CacheEntry {
+    fn is_valid(&self, ttl: u64) -> bool {
+        self.cached_at.elapsed().unwrap_or_default().as_secs() < ttl
+    }
+}
 
 /// Local filesystem cache for block data
 pub struct BlockCache {
     cache_dir: PathBuf,
     cache_ttl: u64, // Time-to-live in seconds
-    memory_cache: HashMap<u64, CachedBlock>,
+    memory_cache: HashMap<u64, CacheEntry>,
     max_memory_entries: usize,
 }
 
@@ -38,10 +52,10 @@ impl BlockCache {
     /// Get a block from cache (memory first, then disk)
     pub fn get(&mut self, slot: u64) -> Option<CachedBlock> {
         // Check memory cache first
-        if let Some(cached_block) = self.memory_cache.get(&slot) {
-            if self.is_cache_valid(cached_block.block_time) {
+        if let Some(entry) = self.memory_cache.get(&slot) {
+            if entry.is_valid(self.cache_ttl) {
                 log::debug!("Block {} found in memory cache", slot);
-                return Some(cached_block.clone());
+                return Some(entry.block.clone());
             } else {
                 // Remove expired entry
                 self.memory_cache.remove(&slot);
@@ -49,12 +63,13 @@ impl BlockCache {
         }
 
         // Check disk cache
-        if let Ok(cached_block) = self.load_from_disk(slot) {
-            if self.is_cache_valid(cached_block.block_time) {
+        if let Ok(entry) = self.load_from_disk(slot) {
+            if entry.is_valid(self.cache_ttl) {
                 log::debug!("Block {} found in disk cache", slot);
                 // Add to memory cache
-                self.add_to_memory_cache(cached_block.clone());
-                return Some(cached_block);
+                let block = entry.block.clone();
+                self.add_to_memory_cache(entry);
+                return Some(block);
             } else {
                 // Remove expired file
                 let _ = self.remove_from_disk(slot);
@@ -65,14 +80,19 @@ impl BlockCache {
     }
 
     /// Store a block in cache (both memory and disk)
-    pub fn put(&mut self, cached_block: CachedBlock) -> Result<(), DataError> {
-        let slot = cached_block.slot;
+    pub fn put(&mut self, block: CachedBlock) -> Result<(), DataError> {
+        let slot = block.slot;
+
+        let entry = CacheEntry {
+            cached_at: SystemTime::now(),
+            block,
+        };
 
         // Save to disk
-        self.save_to_disk(&cached_block)?;
+        self.save_to_disk(&entry)?;
 
         // Add to memory cache
-        self.add_to_memory_cache(cached_block);
+        self.add_to_memory_cache(entry);
 
         log::debug!("Cached block {} to memory and disk", slot);
         Ok(())
@@ -81,13 +101,13 @@ impl BlockCache {
     /// Check if a block is cached and valid
     pub fn contains(&self, slot: u64) -> bool {
         // Check memory first
-        if let Some(cached_block) = self.memory_cache.get(&slot) {
-            return self.is_cache_valid(cached_block.block_time);
+        if let Some(entry) = self.memory_cache.get(&slot) {
+            return entry.is_valid(self.cache_ttl);
         }
 
         // Check disk
-        if let Ok(cached_block) = self.load_from_disk(slot) {
-            return self.is_cache_valid(cached_block.block_time);
+        if let Ok(entry) = self.load_from_disk(slot) {
+            return entry.is_valid(self.cache_ttl);
         }
 
         false
@@ -95,34 +115,23 @@ impl BlockCache {
 
     /// Clear expired entries from cache
     pub fn cleanup(&mut self) -> Result<(), DataError> {
-        let _current_time = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap()
-            .as_secs();
-
-        // Clean memory cache
         let cache_ttl = self.cache_ttl;
-        self.memory_cache.retain(|_, cached_block| {
-            let current_time = SystemTime::now()
-                .duration_since(UNIX_EPOCH)
-                .unwrap()
-                .as_secs();
-            current_time - cached_block.block_time < cache_ttl
-        });
+        self.memory_cache
+            .retain(|_, entry| entry.is_valid(cache_ttl));
 
         // Clean disk cache
         let entries = fs::read_dir(&self.cache_dir)
             .map_err(|e| DataError::Cache(format!("Failed to read cache dir: {}", e)))?;
 
         for entry in entries {
-            let entry = entry
-                .map_err(|e| DataError::Cache(format!("Failed to read dir entry: {}", e)))?;
+            let entry =
+                entry.map_err(|e| DataError::Cache(format!("Failed to read dir entry: {}", e)))?;
 
             if let Some(file_name) = entry.file_name().to_str() {
                 if let Some(slot_str) = file_name.strip_suffix(".json") {
                     if let Ok(slot) = slot_str.parse::<u64>() {
-                        if let Ok(cached_block) = self.load_from_disk(slot) {
-                            if !self.is_cache_valid(cached_block.block_time) {
+                        if let Ok(cached) = self.load_from_disk(slot) {
+                            if !cached.is_valid(self.cache_ttl) {
                                 let _ = fs::remove_file(entry.path());
                                 log::debug!("Removed expired cache file for slot {}", slot);
                             }
@@ -155,35 +164,28 @@ impl BlockCache {
 
     // Private helper methods
 
-    fn is_cache_valid(&self, block_time: u64) -> bool {
-        let current_time = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap()
-            .as_secs();
-
-        current_time - block_time < self.cache_ttl
-    }
-
     fn cache_file_path(&self, slot: u64) -> PathBuf {
         self.cache_dir.join(format!("{}.json", slot))
     }
 
-    fn save_to_disk(&self, cached_block: &CachedBlock) -> Result<(), DataError> {
-        let file_path = self.cache_file_path(cached_block.slot);
-        let json_data = serde_json::to_string_pretty(cached_block)?;
+    fn save_to_disk(&self, entry: &CacheEntry) -> Result<(), DataError> {
+        let file_path = self.cache_file_path(entry.block.slot);
+        let json_data = serde_json::to_string_pretty(entry)?;
         fs::write(file_path, json_data)?;
         Ok(())
     }
 
-    fn load_from_disk(&self, slot: u64) -> Result<CachedBlock, DataError> {
+    fn load_from_disk(&self, slot: u64) -> Result<CacheEntry, DataError> {
         let file_path = self.cache_file_path(slot);
         if !file_path.exists() {
-            return Err(DataError::Cache(format!("Cache file not found for slot {}", slot)));
+            return Err(DataError::Cache(format!(
+                "Cache file not found for slot {}",
+                slot
+            )));
         }
 
         let json_data = fs::read_to_string(file_path)?;
-        let cached_block: CachedBlock = serde_json::from_str(&json_data)?;
-        Ok(cached_block)
+        Ok(serde_json::from_str(&json_data)?)
     }
 
     fn remove_from_disk(&self, slot: u64) -> Result<(), DataError> {
@@ -194,14 +196,15 @@ impl BlockCache {
         Ok(())
     }
 
-    fn add_to_memory_cache(&mut self, cached_block: CachedBlock) {
-        let slot = cached_block.slot;
+    fn add_to_memory_cache(&mut self, entry: CacheEntry) {
+        let slot = entry.block.slot;
 
         // Remove oldest entries if cache is full
         if self.memory_cache.len() >= self.max_memory_entries {
-            let oldest_slot = self.memory_cache
+            let oldest_slot = self
+                .memory_cache
                 .iter()
-                .min_by_key(|(_, block)| block.block_time)
+                .min_by_key(|(_, block)| block.cached_at)
                 .map(|(slot, _)| *slot);
 
             if let Some(oldest_slot) = oldest_slot {
@@ -209,7 +212,7 @@ impl BlockCache {
             }
         }
 
-        self.memory_cache.insert(slot, cached_block);
+        self.memory_cache.insert(slot, entry);
     }
 
     fn count_disk_entries(&self) -> usize {

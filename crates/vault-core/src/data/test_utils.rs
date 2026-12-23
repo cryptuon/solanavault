@@ -2,7 +2,7 @@
 //!
 //! Utilities for testing with real Solana block data.
 
-use super::{SolanaBlockClient, BlockCache, CachedBlock, DataError};
+use super::{BlockCache, CachedBlock, DataError, SolanaBlockClient};
 use std::path::Path;
 
 /// Test utilities for working with Solana block data
@@ -46,7 +46,10 @@ impl TestDataManager {
     }
 
     /// Get multiple test blocks with high transaction counts
-    pub async fn get_high_activity_test_blocks(&mut self, count: usize) -> Result<Vec<CachedBlock>, DataError> {
+    pub async fn get_high_activity_test_blocks(
+        &mut self,
+        count: usize,
+    ) -> Result<Vec<CachedBlock>, DataError> {
         let slots = self.client.find_high_activity_blocks(1000, 100).await?;
         let mut blocks = Vec::new();
 
@@ -76,19 +79,21 @@ mod tests {
     use tempfile::TempDir;
 
     #[tokio::test]
-    #[ignore = "calls mainnet RPC with a blocking client from a current-thread runtime; see https://github.com/cryptuon/solanavault/issues/15"]
+    #[ignore = "requires a live Solana RPC endpoint"]
     async fn test_fetch_block_data() {
-        env_logger::init();
-
         let temp_dir = TempDir::new().unwrap();
-        let mut manager = TestDataManager::new(temp_dir.path()).unwrap();
+        let endpoint = std::env::var("SOLANA_RPC_URL")
+            .unwrap_or_else(|_| "https://api.devnet.solana.com".into());
+        let mut manager = TestDataManager {
+            client: SolanaBlockClient::with_endpoint(&endpoint),
+            cache: BlockCache::new(temp_dir.path()).unwrap(),
+        };
 
-        // This test requires internet connection to Solana RPC
-        if let Ok(block) = manager.get_test_block().await {
-            assert!(block.raw_data.len() > 0);
-            assert!(block.transaction_count >= 0);
-            println!("Successfully fetched block {} with {} transactions",
-                     block.slot, block.transaction_count);
-        }
+        let block = manager.get_test_block().await.unwrap();
+        let decoded: solana_transaction_status::UiConfirmedBlock =
+            serde_json::from_slice(&block.raw_data).unwrap();
+        assert_eq!(decoded.blockhash, block.block_hash);
+        assert_eq!(decoded.parent_slot, block.parent_slot);
+        assert_eq!(decoded.block_time, block.block_time);
     }
 }
