@@ -440,6 +440,26 @@ mod tests {
     use super::*;
 
     #[test]
+    fn cached_block_preserves_reward_partitions() {
+        let rpc_block = serde_json::json!({
+            "previousBlockhash": "previous",
+            "blockhash": "current",
+            "parentSlot": 40,
+            "numRewardPartitions": 3,
+            "blockTime": 1700000000,
+            "blockHeight": 35
+        });
+        let block = serde_json::from_value(rpc_block.clone()).unwrap();
+        let cached = SolanaBlockDataClient::new()
+            .convert_to_cached_block(42, block)
+            .unwrap();
+
+        assert_eq!(cached.parent_slot, 40);
+        let stored: serde_json::Value = serde_json::from_slice(&cached.raw_data).unwrap();
+        assert_eq!(stored, rpc_block);
+    }
+
+    #[test]
     fn test_solana_client_creation() {
         let client = SolanaBlockDataClient::new();
         assert_eq!(client.cached_blocks_count(), 0);

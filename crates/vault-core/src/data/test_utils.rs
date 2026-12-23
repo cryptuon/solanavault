@@ -85,8 +85,9 @@ mod tests {
 
         // This test requires internet connection to Solana RPC
         if let Ok(block) = manager.get_test_block().await {
-            assert!(block.raw_data.len() > 0);
-            assert!(block.transaction_count >= 0);
+            assert!(!block.raw_data.is_empty());
+            let cached = manager.cache.get(block.slot).unwrap();
+            assert_eq!(cached.transaction_count, block.transaction_count);
             println!("Successfully fetched block {} with {} transactions",
                      block.slot, block.transaction_count);
         }
