@@ -226,6 +226,8 @@ historical/account data heavily but don't want to own an archive node, and for t
 ### Core components
 
 - **[vault-core](crates/vault-core/)**: core library (compression and storage work; network modules are scaffolding)
+  - Both Solana data clients fetch produced blocks in an inclusive slot range and skip unavailable slots.
+    `CachedBlock.raw_data` contains JSON for `UiConfirmedBlock`. Its `block_time` is optional, as in the RPC response.
   - P2P networking with NNG transport (prototype)
   - Kademlia DHT for peer discovery (prototype)
   - Byzantine consensus for data integrity (prototype, no real signatures yet)

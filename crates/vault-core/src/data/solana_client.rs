@@ -3,12 +3,15 @@
 //! Fetches real block data from Solana mainnet/devnet for compression testing.
 
 use crate::data::CachedBlock;
-use solana_client::rpc_client::RpcClient;
+use serde::{Deserialize, Serialize};
+use solana_client::client_error::{ClientError, ClientErrorKind};
+use solana_client::nonblocking::rpc_client::RpcClient;
+use solana_client::rpc_request::RpcError;
 use solana_sdk::clock::Slot;
-use solana_transaction_status::{UiTransactionEncoding, EncodedConfirmedBlock};
+use solana_sdk::commitment_config::CommitmentConfig;
+use solana_transaction_status::UiTransactionEncoding;
 use std::collections::HashMap;
 use thiserror::Error;
-use serde::{Serialize, Deserialize};
 
 /// Error types for Solana data fetching
 #[derive(Error, Debug)]
@@ -24,6 +27,24 @@ pub enum SolanaDataError {
 
     #[error("IO error: {0}")]
     IoError(#[from] std::io::Error),
+}
+
+pub(super) fn classify_rpc_error(slot: Slot, error: ClientError) -> SolanaDataError {
+    use solana_client::rpc_custom_error::{
+        JSON_RPC_SERVER_ERROR_BLOCK_NOT_AVAILABLE,
+        JSON_RPC_SERVER_ERROR_LONG_TERM_STORAGE_SLOT_SKIPPED, JSON_RPC_SERVER_ERROR_SLOT_SKIPPED,
+    };
+
+    match error.kind() {
+        ClientErrorKind::RpcError(RpcError::RpcResponseError {
+            code:
+                JSON_RPC_SERVER_ERROR_BLOCK_NOT_AVAILABLE
+                | JSON_RPC_SERVER_ERROR_SLOT_SKIPPED
+                | JSON_RPC_SERVER_ERROR_LONG_TERM_STORAGE_SLOT_SKIPPED,
+            ..
+        }) => SolanaDataError::BlockNotFound(slot),
+        _ => SolanaDataError::RpcError(error),
+    }
 }
 
 /// Configuration for Solana data fetching
@@ -126,54 +147,79 @@ impl SolanaBlockDataClient {
         // Fetch from RPC
         self.stats.rpc_requests += 1;
 
-        let block_result = self.rpc_client.get_block_with_config(
-            slot,
-            solana_client::rpc_config::RpcBlockConfig {
-                encoding: Some(self.config.transaction_encoding),
-                transaction_details: Some(solana_transaction_status::TransactionDetails::Full),
-                rewards: Some(self.config.include_rewards),
-                commitment: Some(solana_sdk::commitment_config::CommitmentConfig::confirmed()),
-                max_supported_transaction_version: Some(0),
-            },
-        );
+        let block_result = self
+            .rpc_client
+            .get_block_with_config(
+                slot,
+                solana_client::rpc_config::RpcBlockConfig {
+                    encoding: Some(self.config.transaction_encoding),
+                    transaction_details: Some(solana_transaction_status::TransactionDetails::Full),
+                    rewards: Some(self.config.include_rewards),
+                    commitment: Some(CommitmentConfig::confirmed()),
+                    max_supported_transaction_version: Some(1),
+                },
+            )
+            .await;
 
         let block = match block_result {
             Ok(block) => block,
             Err(e) => {
                 self.stats.fetch_errors += 1;
-                return Err(SolanaDataError::RpcError(e));
+                return Err(classify_rpc_error(slot, e));
             }
         };
 
         // Convert to our cached block format
-        let cached_block = self.convert_to_cached_block(slot, block)?;
+        let cached_block = CachedBlock::from_rpc(slot, block)?;
 
         // Update statistics
         self.stats.blocks_fetched += 1;
         self.stats.total_bytes_fetched += cached_block.raw_data.len();
-        self.stats.average_block_size = self.stats.total_bytes_fetched as f64 / self.stats.blocks_fetched as f64;
+        self.stats.average_block_size =
+            self.stats.total_bytes_fetched as f64 / self.stats.blocks_fetched as f64;
 
         // Cache the block
         self.block_cache.insert(slot, cached_block.clone());
 
         // Save to disk cache if configured
         if let Some(ref cache_dir) = self.config.cache_dir {
-            self.save_block_to_cache(cache_dir, slot, &cached_block).await?;
+            self.save_block_to_cache(cache_dir, slot, &cached_block)
+                .await?;
         }
 
-        println!("✅ Fetched block {} ({} bytes, {} transactions)",
-                 slot, cached_block.raw_data.len(), cached_block.transaction_count);
+        println!(
+            "✅ Fetched block {} ({} bytes, {} transactions)",
+            slot,
+            cached_block.raw_data.len(),
+            cached_block.transaction_count
+        );
 
         Ok(cached_block)
     }
 
     /// Fetches multiple blocks by slot range
-    pub async fn fetch_block_range(&mut self, start_slot: Slot, end_slot: Slot) -> Result<Vec<CachedBlock>, SolanaDataError> {
-        println!("📡 Fetching block range {} to {} from Solana...", start_slot, end_slot);
+    pub async fn fetch_block_range(
+        &mut self,
+        start_slot: Slot,
+        end_slot: Slot,
+    ) -> Result<Vec<CachedBlock>, SolanaDataError> {
+        println!(
+            "📡 Fetching block range {} to {} from Solana...",
+            start_slot, end_slot
+        );
 
         let mut blocks = Vec::new();
 
-        for slot in start_slot..=end_slot {
+        if start_slot > end_slot {
+            return Ok(blocks);
+        }
+        self.stats.rpc_requests += 1;
+        let slots = self
+            .rpc_client
+            .get_blocks_with_commitment(start_slot, Some(end_slot), CommitmentConfig::confirmed())
+            .await?;
+
+        for slot in slots {
             match self.fetch_block(slot).await {
                 Ok(block) => blocks.push(block),
                 Err(SolanaDataError::BlockNotFound(_)) => {
@@ -190,17 +236,25 @@ impl SolanaBlockDataClient {
             tokio::time::sleep(tokio::time::Duration::from_millis(100)).await;
         }
 
-        println!("✅ Fetched {} blocks from range {} to {}", blocks.len(), start_slot, end_slot);
+        println!(
+            "✅ Fetched {} blocks from range {} to {}",
+            blocks.len(),
+            start_slot,
+            end_slot
+        );
         Ok(blocks)
     }
 
     /// Fetches recent blocks from the current slot
-    pub async fn fetch_recent_blocks(&mut self, count: usize) -> Result<Vec<CachedBlock>, SolanaDataError> {
+    pub async fn fetch_recent_blocks(
+        &mut self,
+        count: usize,
+    ) -> Result<Vec<CachedBlock>, SolanaDataError> {
         println!("📡 Fetching {} recent blocks from Solana...", count);
 
         // Get current slot
         self.stats.rpc_requests += 1;
-        let current_slot = self.rpc_client.get_slot()?;
+        let current_slot = self.rpc_client.get_slot().await?;
 
         println!("Current slot: {}", current_slot);
 
@@ -254,31 +308,14 @@ impl SolanaBlockDataClient {
         println!("✅ Collected test block set:");
         println!("   Small blocks: {}", test_set.small_blocks.len());
         println!("   Large blocks: {}", test_set.large_blocks.len());
-        println!("   High volume blocks: {}", test_set.high_volume_blocks.len());
+        println!(
+            "   High volume blocks: {}",
+            test_set.high_volume_blocks.len()
+        );
         println!("   DeFi blocks: {}", test_set.defi_blocks.len());
         println!("   Mixed blocks: {}", test_set.mixed_blocks.len());
 
         Ok(test_set)
-    }
-
-    /// Converts Solana RPC block to our cached block format
-    fn convert_to_cached_block(&self, slot: Slot, block: solana_transaction_status::UiConfirmedBlock) -> Result<CachedBlock, SolanaDataError> {
-        // Serialize the entire block as raw data
-        let raw_data = serde_json::to_vec(&block)?;
-
-        // Extract basic information
-        let transaction_count = block.transactions.as_ref().map(|txs| txs.len()).unwrap_or(0);
-        let block_time = block.block_time.unwrap_or(0) as u64;
-        let block_hash = block.blockhash.clone();
-
-        Ok(CachedBlock {
-            slot,
-            raw_data,
-            transaction_count,
-            block_time,
-            block_hash,
-            parent_slot: block.parent_slot,
-        })
     }
 
     /// Analyzes block characteristics for categorization
@@ -313,11 +350,20 @@ impl SolanaBlockDataClient {
 
         // Look for common DeFi program patterns
         let defi_indicators = [
-            "Swap", "swap", "DEX", "dex", "AMM", "amm",
-            "liquidity", "pool", "stake", "yield"
+            "Swap",
+            "swap",
+            "DEX",
+            "dex",
+            "AMM",
+            "amm",
+            "liquidity",
+            "pool",
+            "stake",
+            "yield",
         ];
 
-        let indicator_count = defi_indicators.iter()
+        let indicator_count = defi_indicators
+            .iter()
             .map(|indicator| raw_str.matches(indicator).count())
             .sum::<usize>();
 
@@ -334,7 +380,12 @@ impl SolanaBlockDataClient {
     }
 
     /// Saves block to disk cache
-    async fn save_block_to_cache(&self, cache_dir: &str, slot: Slot, block: &CachedBlock) -> Result<(), SolanaDataError> {
+    async fn save_block_to_cache(
+        &self,
+        cache_dir: &str,
+        slot: Slot,
+        block: &CachedBlock,
+    ) -> Result<(), SolanaDataError> {
         std::fs::create_dir_all(cache_dir)?;
 
         let file_path = format!("{}/block_{}.json", cache_dir, slot);
@@ -345,7 +396,11 @@ impl SolanaBlockDataClient {
     }
 
     /// Loads block from disk cache
-    pub async fn load_block_from_cache(&mut self, cache_dir: &str, slot: Slot) -> Result<Option<CachedBlock>, SolanaDataError> {
+    pub async fn load_block_from_cache(
+        &mut self,
+        cache_dir: &str,
+        slot: Slot,
+    ) -> Result<Option<CachedBlock>, SolanaDataError> {
         let file_path = format!("{}/block_{}.json", cache_dir, slot);
 
         match tokio::fs::read(file_path).await {
@@ -408,11 +463,11 @@ impl TestBlockSet {
 
     /// Gets total block count
     pub fn total_count(&self) -> usize {
-        self.small_blocks.len() +
-        self.large_blocks.len() +
-        self.high_volume_blocks.len() +
-        self.defi_blocks.len() +
-        self.mixed_blocks.len()
+        self.small_blocks.len()
+            + self.large_blocks.len()
+            + self.high_volume_blocks.len()
+            + self.defi_blocks.len()
+            + self.mixed_blocks.len()
     }
 }
 
@@ -459,22 +514,98 @@ mod tests {
         assert!(test_set.all_blocks().is_empty());
     }
 
+    #[test]
+    fn classifies_only_unavailable_block_errors_as_missing() {
+        use solana_client::rpc_request::RpcResponseErrorData;
+
+        let response = |code| {
+            ClientError::from(RpcError::RpcResponseError {
+                code,
+                message: "RPC error".into(),
+                data: RpcResponseErrorData::Empty,
+            })
+        };
+        for code in [-32004, -32007, -32009] {
+            assert!(matches!(
+                classify_rpc_error(42, response(code)),
+                SolanaDataError::BlockNotFound(42)
+            ));
+        }
+        assert!(matches!(
+            classify_rpc_error(42, response(-32005)),
+            SolanaDataError::RpcError(_)
+        ));
+        let transport = std::io::Error::other("connection failed");
+        assert!(matches!(
+            classify_rpc_error(42, transport.into()),
+            SolanaDataError::RpcError(_)
+        ));
+    }
+
     #[tokio::test]
-    #[ignore] // Requires network access
-    async fn test_fetch_current_slot() {
-        let mut client = SolanaBlockDataClient::devnet();
+    async fn range_skips_unproduced_slots_and_preserves_missing_time() {
+        use serde_json::json;
+        use solana_client::rpc_request::RpcRequest;
 
-        // This test is ignored by default as it requires network access
-        // Run with: cargo test test_fetch_current_slot -- --ignored
+        let mut client = SolanaBlockDataClient::with_config(SolanaClientConfig {
+            cache_dir: None,
+            ..Default::default()
+        });
+        client.rpc_client = RpcClient::new_mock_with_mocks(
+            "succeeds".into(),
+            [
+                (RpcRequest::GetBlocks, json!([43])),
+                (
+                    RpcRequest::GetBlock,
+                    json!({
+                        "previousBlockhash": "previous",
+                        "blockhash": "current",
+                        "parentSlot": 40,
+                        "blockTime": null
+                    }),
+                ),
+            ]
+            .into(),
+        );
+        let blocks = client.fetch_block_range(41, 43).await.unwrap();
+        assert_eq!(blocks.len(), 1);
+        assert_eq!(blocks[0].slot, 43);
+        assert_eq!(blocks[0].block_time, None);
+        assert_eq!(client.get_stats().rpc_requests, 2);
+    }
 
-        match client.rpc_client.get_slot() {
-            Ok(slot) => {
-                println!("Current devnet slot: {}", slot);
-                assert!(slot > 0);
-            }
-            Err(e) => {
-                println!("Network test skipped: {}", e);
-            }
+    #[tokio::test]
+    #[ignore = "requires a live Solana RPC endpoint"]
+    async fn both_clients_fetch_across_a_skipped_slot() {
+        let rpc_url = std::env::var("SOLANA_RPC_URL")
+            .unwrap_or_else(|_| "https://api.devnet.solana.com".into());
+        let client = crate::data::SolanaBlockClient::with_endpoint(&rpc_url);
+        let mut data_client = SolanaBlockDataClient::with_config(SolanaClientConfig {
+            rpc_url,
+            cache_dir: None,
+            ..Default::default()
+        });
+        let rpc = &data_client.rpc_client;
+        let end = rpc.get_slot().await.unwrap();
+        let produced = rpc
+            .get_blocks_with_commitment(
+                end.saturating_sub(50_000),
+                Some(end),
+                CommitmentConfig::finalized(),
+            )
+            .await
+            .unwrap();
+        let gap = produced
+            .windows(2)
+            .rev()
+            .find(|pair| pair[1] > pair[0] + 1)
+            .expect("expected a skipped slot in recent finalized history");
+        for blocks in [
+            client.fetch_block_range(gap[0], gap[1]).await.unwrap(),
+            data_client.fetch_block_range(gap[0], gap[1]).await.unwrap(),
+        ] {
+            assert_eq!(blocks.iter().map(|b| b.slot).collect::<Vec<_>>(), gap);
+            assert_eq!(blocks[1].parent_slot, gap[0]);
         }
     }
 }
