@@ -117,7 +117,7 @@ impl StorageNode {
         self.used + size <= self.capacity
     }
     
-    /// Store a compressed block on this node
+    /// Compress and store raw block data on this node
     pub async fn store_block(&mut self, slot: u64, block_data: &[u8]) -> Result<BlockMetadata, StorageError> {
         println!("📦 Storing block {} ({} bytes) on node {}", slot, block_data.len(), self.id);
 
@@ -140,12 +140,9 @@ impl StorageNode {
         // Generate file path
         let block_file = self.data_dir.join("blocks").join(format!("block_{}.vault", slot));
 
-        // Serialize and store compressed block to disk
-        let serialized_block = serde_json::to_vec(&compressed_block)
-            .map_err(|e| StorageError::SerializationFailed(format!("Serialization failed: {}", e)))?;
-
+        // The index holds the metadata, so the block file only needs the payload.
         let mut file = fs::File::create(&block_file).await?;
-        file.write_all(&serialized_block).await?;
+        file.write_all(&compressed_block.compressed_data).await?;
         file.sync_all().await?;
 
         // Create metadata
@@ -194,21 +191,20 @@ impl StorageNode {
             }
         }
 
-        // Read compressed block from disk
-        let mut file = fs::File::open(&metadata.file_path).await?;
-        let mut serialized_data = Vec::new();
-        file.read_to_end(&mut serialized_data).await?;
-
-        // Deserialize compressed block
-        let compressed_block: CompressedBlock = serde_json::from_slice(&serialized_data)
-            .map_err(|e| StorageError::DeserializationFailed(format!("Deserialization failed: {}", e)))?;
+        let mut payload = fs::read(&metadata.file_path).await?;
+        // Older nodes wrapped the compressed bytes in a JSON object.
+        if payload.len() != metadata.compressed_size && payload.starts_with(b"{") {
+            let legacy: CompressedBlock = serde_json::from_slice(&payload)
+                .map_err(|e| StorageError::DeserializationFailed(e.to_string()))?;
+            payload = legacy.compressed_data;
+        }
 
         // Decompress block data using the CompressionStrategy trait
         let decompressed_data = {
             use crate::compression::CompressionStrategy;
             self.compression_workflow
                 .get_compressor()
-                .decompress(&compressed_block.compressed_data)
+                .decompress(&payload)
                 .map_err(|e| StorageError::DecompressionFailed(format!("Decompression failed: {}", e)))?
         };
 

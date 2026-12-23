@@ -8,7 +8,6 @@ use crate::network::{
     discovery::{DhtNode, NodeInfo, ContentMetadata},
     consensus::{ConsensusEngine, VoteChoice, ReputationEvidence, EvidenceType},
 };
-use crate::workflows::CompressionWorkflow;
 use crate::storage::StorageNode;
 
 use async_trait::async_trait;
@@ -32,8 +31,6 @@ pub struct DecentralizedVaultNode {
     dht: Arc<DhtNode>,
     /// Consensus engine
     consensus: Arc<ConsensusEngine>,
-    /// Compression workflow (RwLock for mutable access)
-    compression: Arc<RwLock<CompressionWorkflow>>,
     /// Local storage node (RwLock for mutable access to store/retrieve)
     storage: Arc<RwLock<StorageNode>>,
     /// Network state and metrics
@@ -111,6 +108,22 @@ pub struct DecentralizedRpcHandler {
 impl DecentralizedVaultNode {
     /// Create new decentralized vault node
     pub async fn new(config: NodeConfig) -> Result<Self, TransportError> {
+        let storage = StorageNode::new(
+            config.node_id.clone(),
+            format!("tcp://{}", config.address),
+            config.storage_capacity,
+        );
+        Self::new_with_storage(config, storage).await
+    }
+
+    async fn new_with_storage(
+        config: NodeConfig,
+        mut storage: StorageNode,
+    ) -> Result<Self, TransportError> {
+        storage.initialize().await.map_err(|e| {
+            TransportError::NetworkError(format!("Storage initialization failed: {}", e))
+        })?;
+
         println!("🚀 Initializing decentralized SolanaVault node: {}", config.node_id);
 
         // Initialize transport layer
@@ -133,16 +146,6 @@ impl DecentralizedVaultNode {
             transport.clone(),
         ));
 
-        // Initialize compression workflow
-        let compression = Arc::new(RwLock::new(CompressionWorkflow::new()));
-
-        // Initialize storage node
-        let storage = Arc::new(RwLock::new(StorageNode::new(
-            config.node_id.clone(),
-            format!("tcp://{}", config.address),
-            config.storage_capacity,
-        )));
-
         let network_state = Arc::new(RwLock::new(NetworkState {
             peer_info: HashMap::new(),
             block_locations: HashMap::new(),
@@ -155,8 +158,7 @@ impl DecentralizedVaultNode {
             transport,
             dht,
             consensus,
-            compression,
-            storage,
+            storage: Arc::new(RwLock::new(storage)),
             network_state,
             pending_requests: Arc::new(RwLock::new(HashMap::new())),
         };
@@ -285,8 +287,8 @@ impl DecentralizedVaultNode {
 
             // Get actual compression ratio from workflow metrics
             let compression_ratio = {
-                let compression = self.compression.read().await;
-                let metrics = compression.get_metrics();
+                let storage = self.storage.read().await;
+                let metrics = storage.compression_workflow.get_metrics();
                 if metrics.average_compression_ratio > 0.0 {
                     metrics.average_compression_ratio
                 } else {
@@ -313,26 +315,21 @@ impl DecentralizedVaultNode {
     pub async fn store_block(&self, block_slot: u64, data: Vec<u8>) -> Result<(), TransportError> {
         println!("💾 Storing block {} in decentralized network", block_slot);
 
-        // Compress the data
-        let compressed = {
-            let mut compression = self.compression.write().await;
-            compression.process_block(block_slot, &data).await
-                .map_err(|e| TransportError::NetworkError(format!("Compression failed: {}", e)))?
-        };
+        let metadata = self
+            .storage
+            .write()
+            .await
+            .store_block(block_slot, &data)
+            .await
+            .map_err(|e| TransportError::NetworkError(format!("Local storage failed: {}", e)))?;
 
-        // Store locally
-        {
-            let mut storage = self.storage.write().await;
-            storage.store_block(block_slot, &compressed.compressed_data).await
-                .map_err(|e| TransportError::NetworkError(format!("Local storage failed: {}", e)))?;
-        }
-
-        // Store metadata in DHT
-        self.dht.store_block_metadata(
-            block_slot,
-            compressed.compressed_data.len() as u64,
-            compressed.compression_ratio,
-        ).await?;
+        self.dht
+            .store_block_metadata(
+                block_slot,
+                metadata.compressed_size as u64,
+                metadata.compression_ratio,
+            )
+            .await?;
 
         // Update network state
         {
@@ -342,7 +339,10 @@ impl DecentralizedVaultNode {
                 .push(self.node_config.node_id.clone());
         }
 
-        println!("✅ Block {} stored with {:.2}:1 compression", block_slot, compressed.compression_ratio);
+        println!(
+            "✅ Block {} stored with {:.2}:1 compression",
+            block_slot, metadata.compression_ratio
+        );
 
         Ok(())
     }
@@ -441,7 +441,6 @@ impl DecentralizedVaultNode {
 
         let block_handler = BlockMessageHandler {
             storage: self.storage.clone(),
-            compression: self.compression.clone(),
         };
 
         self.transport.register_handler("consensus".to_string(), consensus_handler).await;
@@ -692,7 +691,6 @@ impl MessageHandler for ConsensusMessageHandler {
 #[derive(Clone)]
 struct BlockMessageHandler {
     storage: Arc<RwLock<StorageNode>>,
-    compression: Arc<RwLock<CompressionWorkflow>>,
 }
 
 #[async_trait]
@@ -810,4 +808,44 @@ fn current_timestamp() -> u64 {
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
         .as_secs()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn storage_roundtrips_network_block_from_cache_and_disk() {
+        let dir = tempfile::tempdir().unwrap();
+        let config = NodeConfig {
+            node_id: "storage-test".into(),
+            address: "127.0.0.1:0".parse().unwrap(),
+            bootstrap_nodes: vec![],
+            storage_capacity: 1_000_000,
+            compression_enabled: true,
+            consensus_participation: false,
+        };
+        let storage = || {
+            StorageNode::new_with_data_dir(
+                config.node_id.clone(),
+                format!("tcp://{}", config.address),
+                config.storage_capacity,
+                dir.path().to_owned(),
+            )
+        };
+        let node = DecentralizedVaultNode::new_with_storage(config.clone(), storage())
+            .await
+            .unwrap();
+        let original: Vec<u8> = (0..=255).cycle().take(1024).collect();
+        node.store_block(42, original.clone()).await.unwrap();
+        assert_eq!(node.get_block(42).await.unwrap(), original);
+
+        let mut reopened = storage();
+        reopened.initialize().await.unwrap();
+        let metadata = &reopened.block_index[&42];
+        assert_eq!(metadata.original_size, original.len());
+        let file = tokio::fs::metadata(&metadata.file_path).await.unwrap();
+        assert_eq!(file.len(), metadata.compressed_size as u64);
+        assert_eq!(reopened.retrieve_block(42).await.unwrap(), original);
+    }
 }

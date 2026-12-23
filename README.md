@@ -55,7 +55,7 @@ needs to separate pre- and post-Alpenglow blocks.
 |------|-------|----------|
 | Compression (`BlockchainCompressionAdapter`, zstd) | Works, byte-exact roundtrip on test data | [#7](https://github.com/cryptuon/solanavault/issues/7) benchmark |
 | In-house compression pipeline (`v1`-`v3`, `stage1`-`3`, `ProductionCompressor`) | Experimental, **not lossless**; 18 tests ignored | [#3](https://github.com/cryptuon/solanavault/issues/3), [RFC](https://github.com/cryptuon/solanavault/discussions/1) |
-| Local storage node | Works, but double-compresses and stores JSON | [#8](https://github.com/cryptuon/solanavault/issues/8) |
+| Local storage node | Works, with compressed block files and a separate metadata index | [#8](https://github.com/cryptuon/solanavault/issues/8) |
 | RPC proxies | Demo: return synthetic blocks, upstream never called | [#6](https://github.com/cryptuon/solanavault/issues/6) |
 | P2P transport / Kademlia DHT | Scaffolding: no receive loop, routing table never filled | [#10](https://github.com/cryptuon/solanavault/issues/10) |
 | Consensus | Scaffolding: unkeyed hashes as signatures, not verified | [#5](https://github.com/cryptuon/solanavault/issues/5) |
@@ -95,7 +95,7 @@ flowchart LR
 | Feature | Status | Link |
 |---|---|---|
 | Lossless zstd compression via `blockchain-compression` | ✅ works | [`blockchain_compression_adapter.rs`](crates/vault-core/src/compression/blockchain_compression_adapter.rs) |
-| Local storage node with data directory | ✅ works (double-compresses, stores JSON) | [#8](https://github.com/cryptuon/solanavault/issues/8) |
+| Local storage node with data directory | ✅ works (raw compressed bytes in `.vault`, metadata in `index.json`) | [#8](https://github.com/cryptuon/solanavault/issues/8) |
 | Node TUI and web dashboard (feature flags) | 🚧 in progress, not in CI | [`crates/vault-node`](crates/vault-node/) |
 | `getBlock` served from compressed local storage | 🚧 in progress | [#35](https://github.com/cryptuon/solanavault/issues/35) |
 | RPC proxy calling a real upstream | 🚧 in progress (synthetic data today) | [#6](https://github.com/cryptuon/solanavault/issues/6) |
