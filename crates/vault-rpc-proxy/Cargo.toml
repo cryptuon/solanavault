@@ -36,3 +36,6 @@ path = "src/main.rs"
 [[bin]]
 name = "vault-rpc-decentralized"
 path = "src/decentralized_main.rs"
+
+[dev-dependencies]
+flate2.workspace = true

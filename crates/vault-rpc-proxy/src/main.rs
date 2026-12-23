@@ -43,7 +43,7 @@ struct RpcError {
 #[derive(Debug)]
 pub struct VaultNetwork {
     /// Compression workflow for processing blocks
-    compression_workflow: CompressionWorkflow,
+    pub(crate) compression_workflow: CompressionWorkflow,
     /// Real-time performance metrics
     metrics: NetworkMetrics,
     /// Upstream Solana RPC for recent blocks
@@ -166,7 +166,7 @@ impl VaultNetwork {
             "blockTime": std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .expect("system clock before UNIX_EPOCH")
-                .as_secs() - (245000505 - slot) * 400 / 1000,
+                .as_secs() - 245000505_u64.saturating_sub(slot) * 400 / 1000,
             "proxiedFromUpstream": true
         }))
     }
@@ -353,11 +353,6 @@ async fn main() {
     info!("🚀 SolanaVault RPC Proxy - Production Network Starting...");
     info!("=======================================================");
 
-    // Initialize rate limiter: 100 requests per second
-    let rate_limiter: SharedRateLimiter = Arc::new(RateLimiter::direct(
-        Quota::per_second(nonzero!(100u32))
-    ));
-
     // Initialize the vault network with real compression
     let vault_network = Arc::new(Mutex::new(VaultNetwork::new()));
 
@@ -365,18 +360,8 @@ async fn main() {
     gauge!("vault_connected_peers", 0.0);
     gauge!("vault_storage_capacity_bytes", 100.0 * 1024.0 * 1024.0 * 1024.0);
 
-    // Clone for the routes
-    let vault_for_rpc = vault_network.clone();
-    let vault_for_stats = vault_network.clone();
-    let limiter_for_rpc = rate_limiter.clone();
-
-    // RPC route with real compression functionality and rate limiting
-    let rpc_route = warp::post()
-        .and(warp::path("rpc"))
-        .and(warp::body::json())
-        .and(warp::any().map(move || vault_for_rpc.clone()))
-        .and(warp::any().map(move || limiter_for_rpc.clone()))
-        .and_then(handle_rpc_request);
+    let rpc_route = rpc_route(vault_network.clone());
+    let vault_for_stats = vault_network;
 
     // Stats route for monitoring
     let stats_route = warp::get()
@@ -416,6 +401,18 @@ async fn main() {
     warp::serve(routes)
         .run(([127, 0, 0, 1], 3030))
         .await;
+}
+
+pub(crate) fn rpc_route(
+    network: SharedVaultNetwork,
+) -> impl Filter<Extract = (impl warp::Reply,), Error = warp::Rejection> + Clone {
+    let limiter = Arc::new(RateLimiter::direct(Quota::per_second(nonzero!(100u32))));
+    warp::post()
+        .and(warp::path("rpc"))
+        .and(warp::body::json())
+        .and(warp::any().map(move || network.clone()))
+        .and(warp::any().map(move || limiter.clone()))
+        .and_then(handle_rpc_request)
 }
 
 #[instrument(skip(vault_network, rate_limiter), fields(method = %req.method))]
