@@ -86,7 +86,7 @@ pub mod vault_token {
             to: ctx.accounts.recipient_token_account.to_account_info(),
             authority: ctx.accounts.token_config.to_account_info(),
         };
-        let cpi_program = ctx.accounts.token_program.to_account_info();
+        let cpi_program = ctx.accounts.token_program.key();
         let cpi_ctx = CpiContext::new_with_signer(cpi_program, cpi_accounts, signer);
 
         token::mint_to(cpi_ctx, amount)?;
@@ -116,7 +116,7 @@ pub mod vault_token {
             from: ctx.accounts.token_account.to_account_info(),
             authority: ctx.accounts.owner.to_account_info(),
         };
-        let cpi_program = ctx.accounts.token_program.to_account_info();
+        let cpi_program = ctx.accounts.token_program.key();
         let cpi_ctx = CpiContext::new(cpi_program, cpi_accounts);
 
         token::burn(cpi_ctx, amount)?;

@@ -88,7 +88,7 @@ pub mod vault_staking {
             to: ctx.accounts.staking_vault.to_account_info(),
             authority: ctx.accounts.staker.to_account_info(),
         };
-        let cpi_program = ctx.accounts.token_program.to_account_info();
+        let cpi_program = ctx.accounts.token_program.key();
         let cpi_ctx = CpiContext::new(cpi_program, cpi_accounts);
         token::transfer(cpi_ctx, amount)?;
 
@@ -194,7 +194,7 @@ pub mod vault_staking {
             to: ctx.accounts.staker_token_account.to_account_info(),
             authority: ctx.accounts.staking_pool.to_account_info(),
         };
-        let cpi_program = ctx.accounts.token_program.to_account_info();
+        let cpi_program = ctx.accounts.token_program.key();
         let cpi_ctx = CpiContext::new_with_signer(cpi_program, cpi_accounts, signer);
         token::transfer(cpi_ctx, amount)?;
 
@@ -318,7 +318,7 @@ pub mod vault_staking {
             to: ctx.accounts.staker_token_account.to_account_info(),
             authority: ctx.accounts.staking_pool.to_account_info(),
         };
-        let cpi_program = ctx.accounts.token_program.to_account_info();
+        let cpi_program = ctx.accounts.token_program.key();
         let cpi_ctx = CpiContext::new_with_signer(cpi_program, cpi_accounts, signer);
         token::transfer(cpi_ctx, amount)?;
 

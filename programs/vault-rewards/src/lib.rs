@@ -112,7 +112,7 @@ pub mod vault_rewards {
             to: ctx.accounts.gateway_token_account.to_account_info(),
             authority: ctx.accounts.rewards_config.to_account_info(),
         };
-        let cpi_program = ctx.accounts.token_program.to_account_info();
+        let cpi_program = ctx.accounts.token_program.key();
         let cpi_ctx = CpiContext::new_with_signer(cpi_program, cpi_accounts, signer);
         token::transfer(cpi_ctx, gateway_share)?;
 
@@ -123,7 +123,7 @@ pub mod vault_rewards {
             authority: ctx.accounts.rewards_config.to_account_info(),
         };
         let cpi_ctx_fund = CpiContext::new_with_signer(
-            ctx.accounts.token_program.to_account_info(),
+            ctx.accounts.token_program.key(),
             cpi_accounts_fund,
             signer,
         );
@@ -208,7 +208,7 @@ pub mod vault_rewards {
             to: ctx.accounts.staker_token_account.to_account_info(),
             authority: ctx.accounts.rewards_config.to_account_info(),
         };
-        let cpi_program = ctx.accounts.token_program.to_account_info();
+        let cpi_program = ctx.accounts.token_program.key();
         let cpi_ctx = CpiContext::new_with_signer(cpi_program, cpi_accounts, signer);
         token::transfer(cpi_ctx, final_reward)?;
 
@@ -247,7 +247,7 @@ pub mod vault_rewards {
             to: ctx.accounts.rewards_vault.to_account_info(),
             authority: ctx.accounts.funder.to_account_info(),
         };
-        let cpi_program = ctx.accounts.token_program.to_account_info();
+        let cpi_program = ctx.accounts.token_program.key();
         let cpi_ctx = CpiContext::new(cpi_program, cpi_accounts);
         token::transfer(cpi_ctx, amount)?;
 
