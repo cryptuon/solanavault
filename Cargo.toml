@@ -23,6 +23,7 @@ solana-sdk = "2.3.1"
 solana-client = "2.3"
 solana-rpc-client = "2.3"
 solana-transaction-status = "2.3"
+solana-storage-proto = "2.3"
 tokio = { version = "1.0", features = ["full"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
