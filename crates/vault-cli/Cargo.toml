@@ -22,7 +22,7 @@ log = { workspace = true }
 reqwest = { workspace = true, features = ["blocking"] }
 solana-sdk.workspace = true
 solana-transaction-status.workspace = true
-solana-storage-proto = "1.18"
+solana-storage-proto.workspace = true
 prost = "0.11"
 bincode.workspace = true
 serde_cbor = "0.11"
