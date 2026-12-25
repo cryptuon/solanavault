@@ -48,7 +48,7 @@ impl SolanaBlockClient {
                     ),
                     rewards: Some(true),
                     commitment: Some(self.commitment),
-                    max_supported_transaction_version: Some(0),
+                    max_supported_transaction_version: Some(1),
                 },
             )
             .map_err(|e| DataError::RpcClient(e.to_string()))?;

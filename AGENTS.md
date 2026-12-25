@@ -13,7 +13,8 @@ rustup override set 1.95.0                 # once per checkout
 cargo build --workspace --all-targets      # build everything, including examples
 cargo test --workspace                     # all tests; network-free
 cargo test -p vault-core                   # one crate
-cargo test -p vault-core -- --include-ignored   # also the known-failing tests (#3, #15)
+cargo test -p vault-core -- --include-ignored   # includes live RPC and known failures (#3)
+cargo test -p vault-core --test live_rpc -- --ignored   # live RPC only (defaults to devnet)
 cargo run --example economics_demo         # simulation demo
 ```
 

@@ -69,27 +69,3 @@ impl TestDataManager {
         self.cache.cleanup()
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use tempfile::TempDir;
-
-    #[tokio::test]
-    #[ignore = "calls mainnet RPC with a blocking client from a current-thread runtime; see https://github.com/cryptuon/solanavault/issues/15"]
-    async fn test_fetch_block_data() {
-        env_logger::init();
-
-        let temp_dir = TempDir::new().unwrap();
-        let mut manager = TestDataManager::new(temp_dir.path()).unwrap();
-
-        // This test requires internet connection to Solana RPC
-        if let Ok(block) = manager.get_test_block().await {
-            assert!(!block.raw_data.is_empty());
-            let cached = manager.cache.get(block.slot).unwrap();
-            assert_eq!(cached.transaction_count, block.transaction_count);
-            println!("Successfully fetched block {} with {} transactions",
-                     block.slot, block.transaction_count);
-        }
-    }
-}
