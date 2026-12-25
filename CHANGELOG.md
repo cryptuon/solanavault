@@ -11,7 +11,7 @@ No version has been tagged yet. SolanaVault is a prototype: the compression path
 
 ### Added
 
-- Block compression for Solana history, with Stage 1 algorithms and benchmarks on real Solana data.
+- Block compression for Solana history using the `blockchain-compression` adapter.
 - Local storage, a storage node, a CLI and an RPC proxy (`vault-core`, `vault-node`, `vault-cli`, `vault-rpc-proxy`).
 - Anchor program scaffolding under `programs/`.
 - GitHub Actions CI on Rust 1.95.0.
@@ -25,6 +25,7 @@ No version has been tagged yet. SolanaVault is a prototype: the compression path
 
 ### Fixed
 
+- `ProductionCompressor` and `compress-demo` now use the lossless zstd adapter. Removed the experimental codecs that discarded block data (#3).
 - Stake accounting in `vault-core` economics (#37).
 - A deadlock in `PerformanceTracker::get_latency_stats`.
 - `blockchain-compression` is resolved via git instead of a broken absolute path.

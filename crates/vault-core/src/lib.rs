@@ -5,7 +5,7 @@
 /// Data layer for Solana block data access and caching
 pub mod data;
 
-/// Compression layer with versioned compression algorithms
+/// Lossless compression for Solana data
 pub mod compression;
 
 /// Storage layer for managing the distributed storage network
