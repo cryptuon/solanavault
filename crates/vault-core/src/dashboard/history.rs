@@ -27,12 +27,9 @@ pub struct MetricsHistory {
     pub rewards_earned: VecDeque<f64>,
     /// Maximum history size
     max_size: usize,
-    /// Last messages count (for calculating per-second)
+    /// Previous snapshot's (timestamp, total messages), if any.
     #[serde(skip)]
-    last_messages: u64,
-    /// Last timestamp
-    #[serde(skip)]
-    last_timestamp: u64,
+    last_snapshot: Option<(u64, u64)>,
 }
 
 impl MetricsHistory {
@@ -51,8 +48,7 @@ impl MetricsHistory {
             cache_hit_rate: VecDeque::with_capacity(capacity),
             rewards_earned: VecDeque::with_capacity(capacity),
             max_size: capacity,
-            last_messages: 0,
-            last_timestamp: 0,
+            last_snapshot: None,
         }
     }
 
@@ -76,19 +72,15 @@ impl MetricsHistory {
 
         // Calculate messages per second
         let total_messages = snapshot.network.messages_sent + snapshot.network.messages_received;
-        let time_diff = if self.last_timestamp > 0 {
-            snapshot.timestamp.saturating_sub(self.last_timestamp)
-        } else {
-            1
-        };
-        let messages_per_sec = if time_diff > 0 && self.last_messages > 0 {
-            (total_messages.saturating_sub(self.last_messages)) as f64 / time_diff as f64
-        } else {
-            0.0
+        let messages_per_sec = match self.last_snapshot {
+            Some((last_timestamp, last_messages)) if snapshot.timestamp > last_timestamp => {
+                let time_diff = snapshot.timestamp - last_timestamp;
+                total_messages.saturating_sub(last_messages) as f64 / time_diff as f64
+            }
+            _ => 0.0,
         };
         Self::push_to_queue(&mut self.messages_per_second, messages_per_sec, max_size);
-        self.last_messages = total_messages;
-        self.last_timestamp = snapshot.timestamp;
+        self.last_snapshot = Some((snapshot.timestamp, total_messages));
 
         // Cache hit rate
         Self::push_to_queue(&mut self.cache_hit_rate, snapshot.storage.cache_hit_rate * 100.0, max_size);
@@ -137,8 +129,7 @@ impl MetricsHistory {
         self.messages_per_second.clear();
         self.cache_hit_rate.clear();
         self.rewards_earned.clear();
-        self.last_messages = 0;
-        self.last_timestamp = 0;
+        self.last_snapshot = None;
     }
 }
 
@@ -152,6 +143,80 @@ impl Default for MetricsHistory {
 mod tests {
     use super::*;
     use crate::dashboard::metrics::*;
+
+    fn snapshot(timestamp: u64, sent: u64, received: u64) -> DashboardSnapshot {
+        DashboardSnapshot {
+            timestamp,
+            network: NetworkMetrics {
+                messages_sent: sent,
+                messages_received: received,
+                ..Default::default()
+            },
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn test_message_rate_after_idle() {
+        let mut history = MetricsHistory::new();
+        history.push(&snapshot(10, 0, 0));
+        assert_eq!(history.messages_per_second.back(), Some(&0.0));
+        history.push(&snapshot(12, 8, 12));
+        assert_eq!(history.messages_per_second.back(), Some(&10.0));
+        history.push(&snapshot(14, 8, 12));
+        assert_eq!(history.messages_per_second.back(), Some(&0.0));
+    }
+
+    #[test]
+    fn test_message_rate_accepts_zero_timestamp() {
+        let mut history = MetricsHistory::new();
+        history.push(&snapshot(0, 5, 0));
+        assert_eq!(history.messages_per_second.back(), Some(&0.0));
+        history.push(&snapshot(2, 25, 0));
+        assert_eq!(history.messages_per_second.back(), Some(&10.0));
+    }
+
+    #[test]
+    fn test_message_rate_handles_counter_and_timestamp_resets() {
+        let mut history = MetricsHistory::new();
+        history.push(&snapshot(10, 50, 0));
+        assert_eq!(history.messages_per_second.back(), Some(&0.0));
+        history.push(&snapshot(10, 60, 0));
+        assert_eq!(history.messages_per_second.back(), Some(&0.0));
+        history.push(&snapshot(12, 20, 0));
+        assert_eq!(history.messages_per_second.back(), Some(&0.0));
+        history.push(&snapshot(11, 30, 0));
+        assert_eq!(history.messages_per_second.back(), Some(&0.0));
+        history.push(&snapshot(13, 50, 0));
+        assert_eq!(history.messages_per_second.back(), Some(&10.0));
+    }
+
+    #[test]
+    fn test_message_rate_after_clear() {
+        let mut history = MetricsHistory::new();
+        history.push(&snapshot(1, 100, 0));
+        history.push(&snapshot(3, 120, 0));
+        assert_eq!(history.messages_per_second.back(), Some(&10.0));
+        history.clear();
+        assert!(history.messages_per_second.is_empty());
+        history.push(&snapshot(5, 250, 0));
+        assert_eq!(history.messages_per_second.back(), Some(&0.0));
+        history.push(&snapshot(7, 270, 0));
+        assert_eq!(history.messages_per_second.back(), Some(&10.0));
+    }
+
+    #[test]
+    fn test_message_rate_after_deserialization() {
+        let mut history = MetricsHistory::new();
+        history.push(&snapshot(10, 100, 0));
+        let serialized = serde_json::to_string(&history).unwrap();
+        let mut restored: MetricsHistory = serde_json::from_str(&serialized).unwrap();
+        assert_eq!(restored.messages_per_second.len(), 1);
+        restored.push(&snapshot(12, 200, 0));
+        assert_eq!(restored.messages_per_second.back(), Some(&0.0));
+        restored.push(&snapshot(14, 220, 0));
+        assert_eq!(restored.messages_per_second.back(), Some(&10.0));
+    }
 
     #[test]
     fn test_metrics_history() {
