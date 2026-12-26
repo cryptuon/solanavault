@@ -479,10 +479,10 @@ mod tests {
         assert!(test_set.all_blocks().is_empty());
     }
 
-    #[tokio::test]
+    #[test]
     #[ignore] // Requires network access
-    async fn test_fetch_current_slot() {
-        let mut client = SolanaBlockDataClient::devnet();
+    fn test_fetch_current_slot() {
+        let client = SolanaBlockDataClient::devnet();
 
         // This test is ignored by default as it requires network access
         // Run with: cargo test test_fetch_current_slot -- --ignored

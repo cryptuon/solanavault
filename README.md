@@ -53,8 +53,7 @@ needs to separate pre- and post-Alpenglow blocks.
 
 | Area | State | Tracking |
 |------|-------|----------|
-| Compression (`BlockchainCompressionAdapter`, zstd) | Works, byte-exact roundtrip on test data | [#7](https://github.com/cryptuon/solanavault/issues/7) benchmark |
-| In-house compression pipeline (`v1`-`v3`, `stage1`-`3`, `ProductionCompressor`) | Experimental, **not lossless**; 18 tests ignored | [#3](https://github.com/cryptuon/solanavault/issues/3), [RFC](https://github.com/cryptuon/solanavault/discussions/1) |
+| Compression (`BlockchainCompressionAdapter`, `ProductionCompressor`) | Lossless zstd, tested with arbitrary bytes | [#3](https://github.com/cryptuon/solanavault/issues/3), [#7](https://github.com/cryptuon/solanavault/issues/7) benchmark |
 | Local storage node | Works, with compressed block files and a separate metadata index | [#8](https://github.com/cryptuon/solanavault/issues/8) |
 | RPC proxies | Demo: return synthetic blocks, upstream never called | [#6](https://github.com/cryptuon/solanavault/issues/6) |
 | P2P transport / Kademlia DHT | Scaffolding: no receive loop, routing table never filled | [#10](https://github.com/cryptuon/solanavault/issues/10) |
@@ -143,9 +142,16 @@ curl -X POST http://localhost:3030 \
 # Or the decentralized-mode gateway demo
 ./target/release/vault-rpc-decentralized
 
-# Compression demo (compresses generated zero bytes with the experimental pipeline; not a benchmark, see #25)
+# Compression demo using generated zero bytes and the zstd block preset (see #25)
 ./target/release/vault-cli compress-demo --blocks 245000000:245001000
 ```
+
+`ProductionCompressor::new()` uses the same zstd block preset as `create_block_compressor()`.
+The `compress_block_data` and `decompress_block_data` methods remain available.
+Code that used the removed experimental codecs should switch to the adapter.
+For statistics, call `get_stats()` on the adapter returned by `create_block_compressor()`.
+Recompress any original data you still have. The old production format discarded pattern bytes,
+so those values cannot be recovered from the compressed files alone.
 
 `examples/economics_demo.rs` is not part of any package yet, so `cargo run --example economics_demo` does not build
 ([#31](https://github.com/cryptuon/solanavault/issues/31)).

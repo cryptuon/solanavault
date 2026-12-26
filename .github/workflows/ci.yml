@@ -33,6 +33,5 @@ jobs:
           toolchain: 1.95.0
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: cargo build --workspace --all-targets
-      # Tests that fail in the experimental compression pipeline are #[ignore]d with a
-      # link to https://github.com/cryptuon/solanavault/issues/3; nothing else is skipped.
+      # Live RPC tests require network access and are ignored in CI.
       - run: cargo test --workspace

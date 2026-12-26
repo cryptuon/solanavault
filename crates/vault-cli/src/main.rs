@@ -5,7 +5,7 @@
 mod import_car;
 
 use clap::Parser;
-use vault_core::compression::{CompressionStrategy, v3::V3Compression};
+use vault_core::compression::{CompressionStrategy, ProductionCompressor};
 use vault_core::storage::{StorageNode, StorageNetwork, ReplicationStrategy};
 use std::fs;
 use std::path::Path;
@@ -116,7 +116,7 @@ fn handle_compress_demo(blocks: &str, output: &str) {
     let mock_data: Vec<u8> = vec![0u8; (mock_block_size * 100) as usize]; // 100 blocks worth of data
     
     // Apply compression
-    let compressor = V3Compression::new();
+    let compressor = ProductionCompressor::new();
     match compressor.compress(&mock_data) {
         Ok(compressed_data) => {
             let compression_ratio = mock_data.len() as f64 / compressed_data.len() as f64;

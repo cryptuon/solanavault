@@ -13,7 +13,7 @@ rustup override set 1.95.0                 # once per checkout
 cargo build --workspace --all-targets      # build everything, including examples
 cargo test --workspace                     # all tests; network-free
 cargo test -p vault-core                   # one crate
-cargo test -p vault-core -- --include-ignored   # includes live RPC and known failures (#3)
+cargo test -p vault-core -- --include-ignored   # includes live RPC
 cargo test -p vault-core --test live_rpc -- --ignored   # live RPC only (defaults to devnet)
 cargo run --example economics_demo         # simulation demo
 ```
@@ -32,7 +32,7 @@ cd programs && anchor build                      # separate Anchor 0.29 workspac
 
 - `crates/vault-core/`: the library.
   - `compression/blockchain_compression_adapter.rs`: the supported, lossless compressor (wraps the `blockchain-compression` git crate).
-  - `compression/{v1,v2,v3,production_v3,stage1,stage2,stage3,...}`: experimental in-house pipeline, **not lossless** (#3, RFC in discussion #1).
+  - `compression::ProductionCompressor`: block preset of the adapter. Run `cargo test -p vault-core --test production_compression` for byte-exact round trips.
   - `storage/`: local storage node (`node.rs`); `replication.rs` is config only.
   - `network/`: transport (NNG), discovery (DHT), consensus, gateway, light client, TLS config. Prototype quality (#5, #10, #11).
   - `memory/`: caches, memory pool, metrics. `dashboard/`: `NodeDashboardApi` shared by the TUI and web UI.
@@ -58,7 +58,6 @@ cd programs && anchor build                      # separate Anchor 0.29 workspac
 
 - Performance or compression figures in `README.md`, `ROADMAP.md`, `docs/` or `documentation/`. Do not add numbers without a reproducible benchmark in the repo (#7).
 - `programs/` deployment: never run `programs/scripts/deploy.sh` against mainnet, and never commit keypairs (`*-keypair.json`, `id.json`). Devnet or localnet only.
-- The `#[ignore = "... issues/3"]` attributes, unless your change makes that test pass or removes its code.
 - The whitepaper sources and PDFs under `docs/whitepaper/` and `docs/research/whitepaper/`.
 
 ## Picking work

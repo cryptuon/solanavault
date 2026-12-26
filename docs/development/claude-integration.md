@@ -1,5 +1,9 @@
 # CLAUDE.md
 
+> The experimental compression examples and tests below are historical.
+> See the [current block compression API](../../crates/vault-core/src/compression/mod.rs)
+> and [round-trip tests](../../crates/vault-core/tests/production_compression.rs).
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Overview
