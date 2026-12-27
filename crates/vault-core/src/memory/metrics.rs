@@ -161,12 +161,16 @@ impl LatencyHistogram {
         }
     }
 
+    /// Estimate a percentile (0–100) using the nearest rank for nonempty histograms.
+    /// Returns the upper boundary of the bucket containing the ranked sample,
+    /// capped at the last boundary if the ranked sample exceeds the largest bucket.
+    /// An empty histogram returns zero.
     pub fn percentile(&self, p: f64) -> f64 {
         if self.total_count == 0 {
             return 0.0;
         }
 
-        let target_count = (self.total_count as f64 * p / 100.0) as u64;
+        let target_count = ((self.total_count as f64 * p / 100.0).ceil() as u64).max(1);
         let mut count = 0;
 
         for (i, &bucket_count) in self.buckets.iter().enumerate() {
@@ -526,6 +530,37 @@ mod tests {
         assert!(histogram.percentile(50.0) > 0.0);
         assert!(histogram.percentile(95.0) > histogram.percentile(50.0));
         assert!(histogram.average() > 0.0);
+    }
+
+    #[test]
+    fn test_latency_histogram_empty() {
+        let histogram = LatencyHistogram::new();
+
+        for p in [50.0, 95.0, 99.0] {
+            assert_eq!(histogram.percentile(p), 0.0);
+        }
+        assert_eq!(histogram.average(), 0.0);
+    }
+
+    #[test]
+    fn test_latency_histogram_small_sample_sets() {
+        let mut histogram = LatencyHistogram::new();
+        // The boundaries around 100μs are approximately 83.2 and 109.6μs.
+        let high_boundary = histogram.bucket_boundaries[17];
+        // The boundaries around 10μs are approximately 9.1 and 12.0μs.
+        let low_boundary = histogram.bucket_boundaries[9];
+
+        histogram.add_sample(100.0);
+        for p in [0.0, 50.0, 95.0, 99.0] {
+            assert_eq!(histogram.percentile(p), high_boundary);
+        }
+        assert_eq!(histogram.average(), 100.0);
+
+        histogram.add_sample(10.0);
+        assert_eq!(histogram.percentile(50.0), low_boundary);
+        assert_eq!(histogram.percentile(95.0), high_boundary);
+        assert_eq!(histogram.percentile(99.0), high_boundary);
+        assert_eq!(histogram.average(), 55.0);
     }
 
     #[test]

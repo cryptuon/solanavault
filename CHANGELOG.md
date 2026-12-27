@@ -28,6 +28,7 @@ No version has been tagged yet. SolanaVault is a prototype: the compression path
 - `ProductionCompressor` and `compress-demo` now use the lossless zstd adapter. Removed the experimental codecs that discarded block data (#3).
 - Stake accounting in `vault-core` economics (#37).
 - A deadlock in `PerformanceTracker::get_latency_stats`.
+- Correct nearest-rank latency percentiles for small sample sets (#56).
 - `blockchain-compression` is resolved via git instead of a broken absolute path.
 
 [Unreleased]: https://github.com/cryptuon/solanavault/commits/main
