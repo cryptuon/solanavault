@@ -22,7 +22,7 @@ thiserror = { workspace = true }
 anyhow = { workspace = true }
 reqwest = { workspace = true }
 bincode = { workspace = true }
-zstd = "0.13"
+zstd = "0.14"
 log = { workspace = true }
 blockchain-compression = { git = "https://github.com/cryptuon/blockchain-compression", features = ["zstd"] }
 bytes = "1.5"
