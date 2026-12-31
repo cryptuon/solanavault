@@ -34,7 +34,7 @@ SolanaVault is now a **complete decentralized network** with:
 - **[Economic Model](architecture/economics.md)** - Incentives and payment flows
 - **[Consensus Protocol](architecture/consensus.md)** - Byzantine Fault Tolerance
 - **[Memory Management](architecture/memory-management.md)** - Advanced memory systems
-- **[Compression Pipeline](architecture/compression.md)** - Multi-stage compression
+- **[Compression](architecture/compression.md)** - Lossless zstd compression via the blockchain-compression adapter
 
 ### 🔧 API Reference
 - **[Light Client API](api/light-client.md)** - Client library interfaces
