@@ -17,7 +17,6 @@ use tokio::signal;
 use tokio::sync::RwLock;
 
 use vault_core::{
-    compression::ProductionCompressor,
     dashboard::{NodeDashboardApi, SimpleNetworkStatsProvider, NodeStatus},
     storage::StorageNode,
 };
@@ -176,10 +175,6 @@ async fn run_node_loop(
     args: &Args,
     _network_provider: Arc<SimpleNetworkStatsProvider>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    // Initialize compression engine
-    let _compressor = ProductionCompressor::new();
-    println!("Compression engine initialized");
-
     // Initialize P2P networking
     println!("Initializing P2P network...");
     if !args.bootstrap_nodes.is_empty() {

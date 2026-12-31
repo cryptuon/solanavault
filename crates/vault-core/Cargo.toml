@@ -21,13 +21,9 @@ serde_json = { workspace = true }
 thiserror = { workspace = true }
 anyhow = { workspace = true }
 reqwest = { workspace = true }
-flate2 = { workspace = true }
-lz4 = { workspace = true }
 bincode = { workspace = true }
 zstd = "0.13"
 log = { workspace = true }
-rand = { workspace = true }
-bs58 = "0.4"
 blockchain-compression = { git = "https://github.com/cryptuon/blockchain-compression", features = ["zstd"] }
 bytes = "1.5"
 # P2P networking and transport
@@ -43,5 +39,6 @@ metrics = { workspace = true }
 
 [dev-dependencies]
 env_logger = { workspace = true }
+proptest = { version = "1", default-features = false, features = ["std"] }
 tempfile = { workspace = true }
 tokio-test = { workspace = true }

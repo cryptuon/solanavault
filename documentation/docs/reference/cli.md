@@ -20,8 +20,9 @@ cargo +1.95.0 run -p vault-cli -- --help
 
 ### compress-demo
 
-Compresses synthetic block data with the experimental V3 compressor. It does
-not fetch the requested Solana slots, and is not a lossless archival workflow.
+Compresses generated zero bytes with `ProductionCompressor` (the lossless zstd
+block preset). It does not fetch the requested Solana slots, and is not a real
+archival workflow.
 The demo allocates 100 MiB of synthetic data regardless of the chosen range
 and can be slow in a debug build.
 

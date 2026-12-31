@@ -226,6 +226,41 @@ export RUST_BACKTRACE=1                        # Enable backtraces
 
 ## Updating
 
+### Before switching to the lossless zstd adapter
+
+!!! warning "Breaking change in compressed block format"
+    The new `ProductionCompressor` and `vault-cli compress-demo` write lossless
+    zstd payloads using the `blockchain-compression` block preset. The old
+    experimental encoders could discard original signature, account and amount
+    bytes when replacing them with pattern IDs. Their output is not a supported
+    input format for the new decoder, and missing bytes cannot be recovered by
+    recompressing the old decoded output. No automatic migration is provided.
+
+Before updating an existing installation:
+
+1. Stop writers and keep a separate backup of your compressed archives, the raw
+   source blocks if available, and your node's entire data directory (including
+   `blocks/` and `index.json`). The node defaults to `./vault-data`, unless
+   started with a different `--data-dir`. Keep the old executable or source
+   revision available for diagnosing old files.
+2. Identify the source of each archive. Data already written by
+   `BlockchainCompressionAdapter` using the same block preset is not the removed
+   experimental format, but should still be verified before reuse. The
+   `.vault` filename extension alone does not establish which encoder wrote it.
+3. For old experimental archives, obtain the original raw block bytes from a
+   retained backup or an authoritative archival data source. Re-import into a
+   fresh node data directory or compress the original bytes with
+   `create_block_compressor()`. Do not overwrite the old archive or treat a
+   successful legacy decompression as proof that the original bytes survived.
+4. Decode the regenerated records with the new adapter and compare the bytes
+   (or hashes computed over those exact bytes) with the originals before using
+   the new data directory. If trustworthy originals are unavailable, retain the
+   old data separately and mark the affected blocks as unrecoverable rather than
+   serving them as verified history.
+
+The `compress-demo` command generates synthetic data; it is not an archive
+migration tool.
+
 ### Update from Source
 
 ```bash

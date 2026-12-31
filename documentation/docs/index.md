@@ -29,7 +29,7 @@ SolanaVault is designed as a decentralized network that stores Solana blockchain
 
 ### High-Performance Compression
 - Lossless zstd compression via `blockchain-compression` (ratios not yet benchmarked on real blocks)
-- An experimental three-stage pipeline that is **not lossless** yet ([#3](https://github.com/cryptuon/solanavault/issues/3))
+- `ProductionCompressor` and the CLI compression demo use the same block preset as `CompressionWorkflow`.
 
 ### True Decentralization
 - Byzantine Fault Tolerant consensus
