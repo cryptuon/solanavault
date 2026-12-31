@@ -1,7 +1,8 @@
 # CLAUDE.md
 
-> The experimental compression examples and tests below are historical.
-> See the [current block compression API](../../crates/vault-core/src/compression/mod.rs)
+> Block compression goes through `ProductionCompressor`, which wraps the
+> blockchain-compression adapter. See the
+> [current block compression API](../../crates/vault-core/src/compression/mod.rs)
 > and [round-trip tests](../../crates/vault-core/tests/production_compression.rs).
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
@@ -29,8 +30,6 @@ cargo test compression_tests
 # Run integration tests (requires network access)
 cargo test --test compression_tests -- --ignored
 
-# Run a specific test
-cargo test test_v1_compression_basic
 ```
 
 ### Demo Commands
@@ -51,16 +50,10 @@ cargo test test_v1_compression_basic
 ./target/release/vault-rpc-proxy
 ```
 
-### Compression Algorithm Testing
+### Compression Testing
 ```bash
-# Test production compression (PracticalMaxCompression)
-cargo test test_practical_max_compression -- --nocapture
-
-# Test comprehensive compression performance
-cargo test test_comprehensive_compression_performance -- --nocapture
-
-# Debug compression stage by stage
-cargo test test_debug_stage_by_stage -- --nocapture
+# Round-trip tests for the production compressor
+cargo test --test production_compression -- --nocapture
 ```
 
 ## Architecture Overview
@@ -74,11 +67,11 @@ cargo test test_debug_stage_by_stage -- --nocapture
 ### vault-core Architecture
 The core library is organized into 5 main layers:
 
-1. **Compression Layer** (`src/compression/`)
-   - **`production_v3.rs`**: `PracticalMaxCompression`, experimental and not lossless (#3)
-   - **Versioned Algorithms**: `v1.rs` (10:1), `v2.rs` (25:1), `v3.rs` (47:1) for compatibility
-   - **Multi-Stage Pipeline**: `stage1/` (structural), `stage2/` (bot intelligence), `stage3/` (ML)
-   - **Key Type**: `ProductionCompressor = PracticalMaxCompression`
+1. **Compression Layer** (`crates/vault-core/src/compression/`)
+   - **`mod.rs`**: `ProductionCompressor`, the production entry point
+   - **`blockchain_compression_adapter.rs`**: adapter over the
+     blockchain-compression library's lossless zstd Solana preset
+   - **`traits.rs`**: `CompressionStrategy`, `CompressionError`, `CompressionVersion`
 
 2. **Storage Layer** (`src/storage/`)
    - **StorageNode**: Individual node with capacity and reputation tracking
@@ -97,34 +90,14 @@ The core library is organized into 5 main layers:
    - **SolanaBlockClient**: Interfaces with Solana RPC for block data
    - **BlockCache**: Caching layer for frequently accessed blocks
 
-### Compression Algorithm Details
+### Compression Details
 
-The system uses a 5-stage compression pipeline in `production_v3.rs`:
-
-1. **Stage 1 (85% compression)**: Solana-specific structural patterns
-   - Account dictionary: 32 bytes → 2 bytes mapping
-   - Program clustering: Common program deduplication
-   - Blockhash delta compression
-
-2. **Stage 2 (additional 80%)**: Bot intelligence
-   - Arbitrage bot pattern detection
-   - Signature clustering using VAE
-   - Predictable failure pattern compression
-
-3. **Stage 3 (additional 70%)**: Temporal analysis
-   - Account state evolution tracking
-   - Zero-value transfer bitmap optimization
-   - Cross-block correlation patterns
-
-4. **Stage 4 (additional 60%)**: Neural compression
-   - Instruction VAE for latent patterns
-   - Context-aware dictionaries
-   - Adaptive Huffman encoding
-
-5. **Stage 5 (additional 40%)**: Entropy optimization
-   - Context Tree Weighting (CTW)
-   - DEFLATE final compression
-   - Cryptographic integrity verification
+`ProductionCompressor` wraps `BlockchainCompressionAdapter`, which delegates
+to the blockchain-compression library's lossless zstd Solana preset. There
+is no in-house pipeline any more — it was removed in #83. A block compressed
+by one `ProductionCompressor` can be decoded by a fresh one, without any
+state from the encoder; the round-trip tests in
+`crates/vault-core/tests/production_compression.rs` cover that.
 
 ## Key Implementation Notes
 
@@ -139,10 +112,11 @@ pub trait CompressionStrategy {
 ```
 
 ### Production Algorithm Usage
-Use `ProductionCompressor` (alias for `PracticalMaxCompression`) for new code:
+Use `ProductionCompressor` (wrapping the blockchain-compression adapter) for new code:
 ```rust
-use vault_core::compression::ProductionCompressor;
+use vault_core::compression::{CompressionStrategy, ProductionCompressor};
 let compressor = ProductionCompressor::new();
+let compressed = compressor.compress(&block_data)?;
 ```
 
 ### Economic System Integration

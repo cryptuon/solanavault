@@ -31,7 +31,7 @@ SolanaVault is a high-performance blockchain compression and storage network tha
 │                        SolanaVault Core                        │
 ├─────────────────┬─────────────────┬─────────────────────────────┤
 │   Compression   │     Memory      │           Storage           │
-│    Pipeline     │   Management    │          Network            │
+│   (adapter)     │   Management    │          Network            │
 ├─────────────────┼─────────────────┼─────────────────────────────┤
 │   Network &     │   Economics &   │         Workflows           │
 │     P2P         │   Incentives    │                             │
@@ -42,11 +42,10 @@ SolanaVault is a high-performance blockchain compression and storage network tha
 
 ```
 vault-core/
-├── compression/           # Multi-stage compression algorithms
-│   ├── stage1/           # Program clustering and preprocessing
-│   ├── stage2/           # Transaction analysis and templates
-│   ├── stage3/           # ML-based compression optimization
-│   └── stage3_xgboost/   # XGBoost integration for intelligent compression
+├── compression/           # Lossless block compression
+│   ├── mod.rs             # ProductionCompressor, wrapping the adapter below
+│   ├── blockchain_compression_adapter.rs  # blockchain-compression zstd adapter
+│   └── traits.rs          # CompressionStrategy / error / version types
 ├── data/                 # Solana blockchain data access and caching
 ├── economics/            # Staking and incentives (simulation; token design withdrawn)
 ├── memory/               # Advanced memory management
@@ -61,11 +60,13 @@ vault-core/
 
 ## Key Components
 
-### 1. Compression Pipeline
-- **Multi-stage approach** with progressive optimization
-- **Solana-specific patterns** for maximum compression efficiency
-- **ML-based predictions** for optimal algorithm selection
-- **Real-time processing** with microsecond latencies
+### 1. Compression
+- **One production path**: `ProductionCompressor` wraps the
+  blockchain-compression adapter (`blockchain_compression_adapter.rs`),
+  which uses that library's lossless zstd Solana preset
+- **Lossless**: a block compressed by one `ProductionCompressor` can be
+  decoded by a fresh one, with no encoder state
+- The in-house pipeline this section used to describe was removed in #83
 
 ### 2. Memory Management
 - **File-based storage engine** with JSON persistence
@@ -104,9 +105,9 @@ vault-core/
 
 ### Compression Workflow
 ```
-Raw Block Data → Stage 1 → Stage 2 → Stage 3 → Compressed Block
-      ↓            ↓         ↓         ↓           ↓
-   Validation → Clustering → Analysis → ML-Opt → Storage
+Raw Block Data → ProductionCompressor → blockchain-compression (zstd) → Compressed Block
+                                                                      ↓
+                                                                   Storage
 ```
 
 ### Storage & Retrieval
@@ -175,7 +176,6 @@ Data Request → L1 Cache Check → L2 Cache Check → L3/Disk → Load & Cache
 4. **Enterprise Features**: Advanced monitoring and management tools
 
 ### Performance Targets
-- **50:1+ compression ratios** with advanced ML models
 - **Sub-millisecond** average response times
 - **100,000+ blocks/second** processing capability
 - **99.99% uptime** with redundancy
