@@ -113,8 +113,8 @@ async fn main() {
     }
 
     // Record initial gauge values
-    gauge!("vault_connected_peers", 0.0);
-    gauge!("vault_decentralized_nodes", 42.0);
+    gauge!("vault_connected_peers").set(0.0);
+    gauge!("vault_decentralized_nodes").set(42.0);
 
     // Create RPC handler
     let rpc_handler = vault_node.create_rpc_handler();
@@ -224,12 +224,12 @@ async fn handle_rpc_request(
     let method = req.method.clone();
 
     // Record request metric
-    counter!("vault_rpc_requests_total", 1, "method" => method.clone());
+    counter!("vault_rpc_requests_total", "method" => method.clone()).increment(1);
 
     // Check rate limit
     if rate_limiter.check().is_err() {
         warn!("Rate limit exceeded for request");
-        counter!("vault_rate_limit_exceeded_total", 1);
+        counter!("vault_rate_limit_exceeded_total").increment(1);
         let response = RpcResponse {
             jsonrpc: req.jsonrpc,
             id: req.id,
@@ -253,12 +253,12 @@ async fn handle_rpc_request(
                 match handler_lock.get_block(slot).await {
                     Ok(block_data) => {
                         debug!(slot = slot, "Block served successfully");
-                        counter!("vault_blocks_served_total", 1, "type" => "success");
+                        counter!("vault_blocks_served_total", "type" => "success").increment(1);
                         Some(block_data)
                     }
                     Err(e) => {
                         error!(error = %e, slot = slot, "Decentralized block retrieval failed");
-                        counter!("vault_blocks_served_total", 1, "type" => "error");
+                        counter!("vault_blocks_served_total", "type" => "error").increment(1);
                         Some(serde_json::json!({
                             "error": format!("Block retrieval failed: {}", e),
                             "decentralizedNetwork": false
@@ -267,7 +267,7 @@ async fn handle_rpc_request(
                 }
             } else {
                 warn!("Invalid slot parameter in request");
-                counter!("vault_rpc_errors_total", 1, "type" => "invalid_params");
+                counter!("vault_rpc_errors_total", "type" => "invalid_params").increment(1);
                 Some(serde_json::json!({
                     "error": "Invalid slot parameter"
                 }))
@@ -300,7 +300,7 @@ async fn handle_rpc_request(
         },
         _ => {
             debug!(method = %req.method, "Handling unknown method via decentralized network");
-            counter!("vault_rpc_proxied_total", 1);
+            counter!("vault_rpc_proxied_total").increment(1);
             Some(serde_json::json!({
                 "message": format!("Method {} handled by decentralized network", req.method),
                 "note": "All historical blocks served from decentralized SolanaVault network",
@@ -312,7 +312,7 @@ async fn handle_rpc_request(
 
     // Record request duration
     let duration_ms = start_time.elapsed().as_secs_f64() * 1000.0;
-    histogram!("vault_rpc_request_duration_ms", duration_ms, "method" => method);
+    histogram!("vault_rpc_request_duration_ms", "method" => method).record(duration_ms);
 
     let response = RpcResponse {
         jsonrpc: req.jsonrpc,

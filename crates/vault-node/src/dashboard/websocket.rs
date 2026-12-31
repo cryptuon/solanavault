@@ -45,7 +45,7 @@ async fn handle_socket(mut socket: WebSocket, api: Arc<NodeDashboardApi>) {
         };
 
         // Send to client
-        if socket.send(Message::Text(json)).await.is_err() {
+        if socket.send(Message::Text(json.into())).await.is_err() {
             // Client disconnected
             break;
         }
