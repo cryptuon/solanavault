@@ -275,12 +275,12 @@ mod tests {
     use super::*;
     use tempfile::tempdir;
 
-    fn block(slot: u64, block_time: u64) -> CachedBlock {
+    fn block(slot: u64, block_time: i64) -> CachedBlock {
         CachedBlock {
             slot,
             raw_data: vec![0, 1, 2, 255],
             transaction_count: 1,
-            block_time,
+            block_time: Some(block_time),
             block_hash: "test-block".to_string(),
             parent_slot: slot - 1,
         }
@@ -345,9 +345,9 @@ mod tests {
         let mut cache = BlockCache::new(dir.path()).unwrap();
         cache.set_ttl(10);
         // A future blockchain timestamp does not affect insertion age.
-        cache.put_at(block(42, u64::MAX), 100).unwrap();
+        cache.put_at(block(42, i64::MAX), 100).unwrap();
         assert!(cache.contains_at(42, 100));
-        assert_eq!(cache.get_at(42, 100).unwrap().block_time, u64::MAX);
+        assert_eq!(cache.get_at(42, 100).unwrap().block_time, Some(i64::MAX));
         // If the clock moves backwards, an entry apparently from the future is stale.
         assert!(!cache.contains_at(42, 99));
         assert!(cache.get_at(42, 99).is_none());

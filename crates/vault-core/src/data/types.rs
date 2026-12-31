@@ -10,11 +10,28 @@ use std::collections::HashMap;
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CachedBlock {
     pub slot: u64,
-    pub raw_data: Vec<u8>, // Store as raw bytes for compression testing
+    /// JSON-encoded Solana UiConfirmedBlock.
+    pub raw_data: Vec<u8>,
     pub transaction_count: usize,
-    pub block_time: u64,
+    pub block_time: Option<i64>,
     pub block_hash: String,
     pub parent_slot: u64,
+}
+
+impl CachedBlock {
+    pub(super) fn from_rpc(
+        slot: u64,
+        block: solana_transaction_status::UiConfirmedBlock,
+    ) -> Result<Self, serde_json::Error> {
+        Ok(Self {
+            slot,
+            raw_data: serde_json::to_vec(&block)?,
+            transaction_count: block.transactions.as_ref().map_or(0, Vec::len),
+            block_time: block.block_time,
+            block_hash: block.blockhash,
+            parent_slot: block.parent_slot,
+        })
+    }
 }
 
 /// Block statistics for compression analysis
