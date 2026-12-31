@@ -593,7 +593,7 @@ fn calculate_block_hash(block_slot: u64) -> String {
 fn sha256_hash(input: &str) -> String {
     let mut hasher = Sha256::new();
     hasher.update(input.as_bytes());
-    format!("{:x}", hasher.finalize())
+    hasher.finalize().iter().map(|b| format!("{b:02x}")).collect::<String>()
 }
 
 /// Generate a public key for a node (simplified)

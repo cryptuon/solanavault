@@ -16,8 +16,8 @@ tokio = { workspace = true, features = ["full", "sync"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
 anyhow = { workspace = true }
-warp = "0.3"
-reqwest = { version = "0.11", features = ["json"] }
+warp = { version = "0.4", features = ["server"] }
+reqwest = { version = "0.13", features = ["json"] }
 uuid = { version = "1.0", features = ["v4"] }
 # Production logging and observability
 tracing = { workspace = true }
@@ -38,4 +38,5 @@ name = "vault-rpc-decentralized"
 path = "src/decentralized_main.rs"
 
 [dev-dependencies]
+warp = { version = "0.4", features = ["server", "test"] }
 flate2.workspace = true

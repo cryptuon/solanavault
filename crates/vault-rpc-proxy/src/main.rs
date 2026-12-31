@@ -357,8 +357,8 @@ async fn main() {
     let vault_network = Arc::new(Mutex::new(VaultNetwork::new()));
 
     // Record initial gauge values
-    gauge!("vault_connected_peers", 0.0);
-    gauge!("vault_storage_capacity_bytes", 100.0 * 1024.0 * 1024.0 * 1024.0);
+    gauge!("vault_connected_peers").set(0.0);
+    gauge!("vault_storage_capacity_bytes").set(100.0 * 1024.0 * 1024.0 * 1024.0);
 
     let rpc_route = rpc_route(vault_network.clone());
     let vault_for_stats = vault_network;
@@ -425,12 +425,12 @@ async fn handle_rpc_request(
     let method = req.method.clone();
 
     // Record request metric
-    counter!("vault_rpc_requests_total", 1, "method" => method.clone());
+    counter!("vault_rpc_requests_total", "method" => method.clone()).increment(1);
 
     // Check rate limit
     if rate_limiter.check().is_err() {
         warn!("Rate limit exceeded for request");
-        counter!("vault_rate_limit_exceeded_total", 1);
+        counter!("vault_rate_limit_exceeded_total").increment(1);
         let response = RpcResponse {
             jsonrpc: req.jsonrpc,
             id: req.id,
@@ -457,18 +457,18 @@ async fn handle_rpc_request(
                 match result {
                     Ok(block_data) => {
                         debug!(slot = slot, "Block served successfully");
-                        counter!("vault_blocks_served_total", 1, "type" => "success");
+                        counter!("vault_blocks_served_total", "type" => "success").increment(1);
                         Some(block_data)
                     }
                     Err(e) => {
                         error!(error = %e, slot = slot, "Failed to handle block request");
-                        counter!("vault_blocks_served_total", 1, "type" => "error");
+                        counter!("vault_blocks_served_total", "type" => "error").increment(1);
                         None
                     }
                 }
             } else {
                 warn!("Invalid slot parameter in request");
-                counter!("vault_rpc_errors_total", 1, "type" => "invalid_params");
+                counter!("vault_rpc_errors_total", "type" => "invalid_params").increment(1);
                 Some(serde_json::json!({
                     "error": "Invalid slot parameter"
                 }))
@@ -487,7 +487,7 @@ async fn handle_rpc_request(
         },
         _ => {
             debug!(method = %req.method, "Proxying unknown method to upstream");
-            counter!("vault_rpc_proxied_total", 1);
+            counter!("vault_rpc_proxied_total").increment(1);
             Some(serde_json::json!({
                 "message": format!("Method {} proxied to upstream", req.method),
                 "note": "SolanaVault handles historical blocks with compression"
@@ -497,7 +497,7 @@ async fn handle_rpc_request(
 
     // Record request duration
     let duration_ms = start_time.elapsed().as_secs_f64() * 1000.0;
-    histogram!("vault_rpc_request_duration_ms", duration_ms, "method" => method);
+    histogram!("vault_rpc_request_duration_ms", "method" => method).record(duration_ms);
 
     let response = RpcResponse {
         jsonrpc: req.jsonrpc,

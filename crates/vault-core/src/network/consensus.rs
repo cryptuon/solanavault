@@ -720,7 +720,7 @@ fn calculate_proposal_hash(data1: &str, data2: &str) -> String {
     let mut hasher = Sha256::new();
     hasher.update(data1.as_bytes());
     hasher.update(data2.as_bytes());
-    format!("{:x}", hasher.finalize())
+    hasher.finalize().iter().map(|b| format!("{b:02x}")).collect::<String>()
 }
 
 /// Create cryptographic signature for vote
@@ -728,7 +728,7 @@ fn create_vote_signature(voter: &str, proposal_id: &str, vote: &VoteChoice) -> S
     let vote_data = format!("{}:{}:{:?}", voter, proposal_id, vote);
     let mut hasher = Sha256::new();
     hasher.update(vote_data.as_bytes());
-    format!("sig_{:x}", hasher.finalize())[..32].to_string()
+    format!("sig_{}", hasher.finalize().iter().map(|b| format!("{b:02x}")).collect::<String>())[..32].to_string()
 }
 
 /// Get current timestamp
