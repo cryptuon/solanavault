@@ -249,7 +249,7 @@ impl NngTransport {
             timestamp: SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs(),
         });
 
-        let serialized = bincode::serialize(&discovery_msg)
+        let serialized = bincode::serde::encode_to_vec(&discovery_msg, bincode::config::legacy())
             .map_err(|e| TransportError::SerializationError(e.to_string()))?;
 
         let nng_msg = Message::from(serialized.as_slice());
@@ -260,7 +260,7 @@ impl NngTransport {
         let response = peer_socket.recv()
             .map_err(|e| TransportError::ReceiveFailed(format!("Discovery response: {}", e)))?;
 
-        let peer_discovery: NetworkMessage = bincode::deserialize(response.as_slice())
+        let peer_discovery: NetworkMessage = bincode::serde::decode_from_slice(response.as_slice(), bincode::config::legacy()).map(|(v, _)| v)
             .map_err(|e| TransportError::SerializationError(e.to_string()))?;
 
         if let NetworkMessage::Discovery(discovery) = peer_discovery {
@@ -291,7 +291,7 @@ impl NngTransport {
 
     /// Broadcast message to all connected peers
     pub async fn broadcast(&self, message: NetworkMessage) -> Result<(), TransportError> {
-        let serialized = bincode::serialize(&message)
+        let serialized = bincode::serde::encode_to_vec(&message, bincode::config::legacy())
             .map_err(|e| TransportError::SerializationError(e.to_string()))?;
 
         let peers = self.peers.read().await;
@@ -326,7 +326,7 @@ impl NngTransport {
         let peers = self.peers.read().await;
 
         if let Some(peer) = peers.get(peer_id) {
-            let serialized = bincode::serialize(&message)
+            let serialized = bincode::serde::encode_to_vec(&message, bincode::config::legacy())
                 .map_err(|e| TransportError::SerializationError(e.to_string()))?;
 
             let socket = peer.socket.lock().await;

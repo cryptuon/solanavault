@@ -20,10 +20,10 @@ categories = ["cryptography::cryptocurrencies"]
 
 [workspace.dependencies]
 solana-sdk = "2.3.1"
-solana-client = "4.5"
-solana-rpc-client = "4.5"
-solana-transaction-status = "4.5"
-solana-storage-proto = "4.5"
+solana-client = "2.3"
+solana-rpc-client = "2.3"
+solana-transaction-status = "2.3"
+solana-storage-proto = "2.3"
 tokio = { version = "1.0", features = ["full"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
@@ -31,7 +31,7 @@ thiserror = "2.0"
 anyhow = "1.0"
 reqwest = { version = "0.13", features = ["json"] }
 flate2 = "1.0"
-bincode = "2.0"
+bincode = { version = "2.0", features = ["serde"] }
 clap = { version = "4.0", features = ["derive"] }
 nng = "1.0"
 uuid = { version = "1.0", features = ["v4"] }

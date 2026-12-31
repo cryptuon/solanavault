@@ -171,7 +171,7 @@ fn transaction(nodes: &Nodes, link: &Link, slot: u64, position: usize) -> Result
         kind == 0 && s == slot && index.unwrap_or(position) == position,
         "invalid transaction position"
     );
-    let transaction: VersionedTransaction = bincode::deserialize(&payload(nodes, wire)?)?;
+    let transaction: VersionedTransaction = bincode::serde::decode_from_slice(&payload(nodes, wire)?, bincode::config::legacy()).map(|(v, _)| v)?;
     let meta = payload(nodes, meta)?;
     let mut cost = None;
     let tx = if meta.is_empty() {
@@ -187,7 +187,7 @@ fn transaction(nodes: &Nodes, link: &Link, slot: u64, position: usize) -> Result
                 cost = Cost::decode(bytes.as_slice())?.units;
                 proto.try_into()?
             }
-            Err(_) => bincode::deserialize::<StoredTransactionStatusMeta>(&bytes)?.into(),
+            Err(_) => bincode::serde::decode_from_slice::<StoredTransactionStatusMeta, _>(&bytes, bincode::config::legacy()).map(|(v, _)| v)?.into(),
         };
         TransactionWithStatusMeta::Complete(VersionedTransactionWithStatusMeta {
             transaction,
@@ -251,9 +251,9 @@ fn build_block(
                 proto.into()
             }
             // Pre-protobuf archives use either full rewards or just (pubkey, lamports).
-            Err(_) => match bincode::deserialize(&bytes) {
+            Err(_) => match bincode::serde::decode_from_slice(&bytes, bincode::config::legacy()).map(|(v, _)| v) {
                 Ok(rewards) => rewards,
-                Err(_) => bincode::deserialize::<Vec<(String, i64)>>(&bytes)?
+                Err(_) => bincode::serde::decode_from_slice::<Vec<(String, i64)>, _>(&bytes, bincode::config::legacy()).map(|(v, _)| v)?
                     .into_iter()
                     .map(|(pubkey, lamports)| Reward {
                         pubkey,
