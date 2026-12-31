@@ -235,7 +235,7 @@ impl DhtNode {
             };
 
             // Serialize and send find_value message via transport
-            let serialized = bincode::serialize(&find_value_msg)
+            let serialized = bincode::serde::encode_to_vec(&find_value_msg, bincode::config::legacy())
                 .map_err(|e| TransportError::SerializationError(e.to_string()))?;
 
             // Send via discovery message to the peer

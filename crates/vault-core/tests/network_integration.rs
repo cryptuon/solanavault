@@ -22,8 +22,8 @@ fn test_network_message_serialization() {
     let msg = NetworkMessage::Block(block_msg);
 
     // Should serialize and deserialize correctly
-    let serialized = bincode::serialize(&msg).expect("Failed to serialize");
-    let deserialized: NetworkMessage = bincode::deserialize(&serialized).expect("Failed to deserialize");
+    let serialized = bincode::serde::encode_to_vec(&msg, bincode::config::legacy()).expect("Failed to serialize");
+    let deserialized: NetworkMessage = bincode::serde::decode_from_slice(&serialized, bincode::config::legacy()).map(|(v, _)| v).expect("Failed to deserialize");
 
     if let NetworkMessage::Block(block) = deserialized {
         assert_eq!(block.request_id, "test-request-123");
@@ -115,8 +115,8 @@ fn test_heartbeat_message() {
 
     let msg = NetworkMessage::Heartbeat(heartbeat);
 
-    let serialized = bincode::serialize(&msg).expect("Failed to serialize");
-    let deserialized: NetworkMessage = bincode::deserialize(&serialized).expect("Failed to deserialize");
+    let serialized = bincode::serde::encode_to_vec(&msg, bincode::config::legacy()).expect("Failed to serialize");
+    let deserialized: NetworkMessage = bincode::serde::decode_from_slice(&serialized, bincode::config::legacy()).map(|(v, _)| v).expect("Failed to deserialize");
 
     if let NetworkMessage::Heartbeat(hb) = deserialized {
         assert_eq!(hb.node_id, "test-node");
