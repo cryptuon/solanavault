@@ -16,6 +16,16 @@ updates:
     groups:
       cargo:
         patterns: ["*"]
+    ignore:
+      # bincode 3.0.0 is a tombstone release (only a compile_error!); the crate is unmaintained.
+      - dependency-name: bincode
+        versions: [">= 3"]
+      # Solana 4.x/5.x crates need rustc 1.99.1; CI pins 1.95.0. Remove once the CI pin is raised.
+      - dependency-name: "solana-*"
+        update-types: ["version-update:semver-major"]
+      # prost must match the version solana-storage-proto uses; upgrade it together with Solana.
+      - dependency-name: prost
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     open-pull-requests-limit: 5
 
   - package-ecosystem: npm
