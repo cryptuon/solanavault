@@ -55,25 +55,23 @@ git push origin feature/your-feature-name
 
 #### Example:
 ```rust
-/// Compresses a Solana block using the multi-stage pipeline.
+/// Compresses a Solana block with the production compressor.
 ///
 /// # Arguments
 /// * `block_data` - Raw block data to compress
-/// * `config` - Compression configuration
 ///
 /// # Returns
-/// * `Ok(CompressedBlock)` - Successfully compressed block
+/// * `Ok(Vec<u8>)` - The compressed block
 /// * `Err(CompressionError)` - Compression failed
 ///
 /// # Examples
 /// ```
-/// use vault_core::compression::compress_block;
-/// let compressed = compress_block(&block_data, &config)?;
+/// use vault_core::compression::{CompressionStrategy, ProductionCompressor};
+/// let compressed = ProductionCompressor::new().compress(&block_data)?;
 /// ```
 pub fn compress_block(
     block_data: &[u8],
-    config: &CompressionConfig,
-) -> Result<CompressedBlock, CompressionError> {
+) -> Result<Vec<u8>, CompressionError> {
     // Implementation...
 }
 ```
@@ -92,14 +90,11 @@ mod tests {
     #[test]
     fn test_compression_basic_functionality() {
         let test_data = generate_test_block_data();
-        let config = CompressionConfig::default();
 
-        let result = compress_block(&test_data, &config);
+        let result = compress_block(&test_data);
 
         assert!(result.is_ok());
-        let compressed = result.unwrap();
-        assert!(compressed.compressed_size < test_data.len());
-        assert_eq!(compressed.original_size, test_data.len());
+        assert!(result.unwrap().len() < test_data.len());
     }
 }
 ```
@@ -126,22 +121,21 @@ Types:
 
 Examples:
 ```
-feat(compression): add XGBoost optimization stage
+feat(compression): tune the block preset
 fix(memory): resolve memory leak in cache manager
 docs(api): update RPC proxy documentation
 ```
 
 ## Areas for Contribution
 
-### 1. Compression Algorithms
+### 1. Compression
 - Improve compression ratios
 - Optimize compression speed
-- Add new compression strategies
-- Enhance ML model performance
+- Keep the adapter's round-trip lossless
 
 **Key files:**
-- `crates/vault-core/src/compression/`
-- `crates/vault-core/src/compression/stage3_xgboost/`
+- `crates/vault-core/src/compression/` (`ProductionCompressor` in `mod.rs`,
+  wrapping the blockchain-compression adapter)
 
 ### 2. Memory Management
 - Optimize cache performance
