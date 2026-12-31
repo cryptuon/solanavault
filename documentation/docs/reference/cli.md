@@ -1,498 +1,175 @@
 # CLI Commands
 
-Complete reference for SolanaVault command-line tools.
+SolanaVault ships four workspace binaries: `vault-cli`, `vault-node`,
+`vault-rpc-proxy`, and `vault-rpc-decentralized`. The examples below use Cargo
+from the repository root with Rust 1.95.0. They can also be run using the
+corresponding binary under `target/debug/` after building it.
 
----
+This is a research prototype. Local storage and the lossless compression
+adapter work, but the distributed network, staking, payments and light client
+are scaffolding. The RPC proxies return synthetic block data today
+([#6](https://github.com/cryptuon/solanavault/issues/6)).
 
 ## vault-cli
 
-General-purpose CLI for SolanaVault operations.
+View available subcommands:
+
+```bash
+cargo +1.95.0 run -p vault-cli -- --help
+```
 
 ### compress-demo
 
-Run compression demonstration.
+Compresses synthetic block data with the experimental V3 compressor. It does
+not fetch the requested Solana slots, and is not a lossless archival workflow.
+The demo allocates 100 MiB of synthetic data regardless of the chosen range
+and can be slow in a debug build.
+
+| Option | Meaning |
+|--------|---------|
+| `--blocks <BLOCKS>` | Required block range, in `start:end` format |
+| `--output <OUTPUT>` | Output file; defaults to `compressed_blocks.vault` |
 
 ```bash
-vault-cli compress-demo [OPTIONS]
-
-Options:
-  --blocks <RANGE>     Block range (e.g., 245000000:245001000)
-  --output <FILE>      Output file for compressed data
-  --level <LEVEL>      Compression level: low, medium, high, maximum
-  --verbose            Show detailed statistics
-```
-
-**Examples:**
-
-```bash
-# Basic demo
-vault-cli compress-demo
-
-# Specific block range
-vault-cli compress-demo --blocks 245000000:245001000
-
-# Maximum compression
-vault-cli compress-demo --blocks 245000000:245000100 --level maximum
-
-# Save output
-vault-cli compress-demo --blocks 245000000:245000100 --output blocks.vault
+cargo +1.95.0 run -p vault-cli -- compress-demo --help
 ```
 
 ### deploy-to-vault
 
-Deploy compressed blocks to the network.
+Reads an existing compressed file and simulates storage allocation across
+three local in-memory nodes. It does not deploy data to a live network.
+
+| Option | Meaning |
+|--------|---------|
+| `--compressed-blocks <COMPRESSED_BLOCKS>` | Required path to the compressed file |
+
+For example, after running the local node demonstration below, use one of the
+local compressed block files:
 
 ```bash
-vault-cli deploy-to-vault [OPTIONS]
-
-Options:
-  --compressed-blocks <FILE>    Compressed blocks file
-  --replication <N>             Replication factor (default: 3)
-  --verify                      Verify after deployment
-```
-
-**Example:**
-
-```bash
-vault-cli deploy-to-vault --compressed-blocks blocks.vault --verify
+cargo +1.95.0 run -p vault-cli -- deploy-to-vault --compressed-blocks ./vault-demo-data/blocks/block_244000000.vault
 ```
 
 ### cost-analysis
 
-Analyze storage and network costs.
+Prints a simulated storage-cost comparison to the terminal. Its cost and
+latency figures are assumptions, not measurements of actual network performance
+or current pricing.
+
+| Option | Meaning |
+|--------|---------|
+| `--blocks <BLOCKS>` | Number of blocks to analyze (integer); defaults to `1000` |
+| `--bigquery-cost-per-tb <BIGQUERY_COST_PER_TB>` | Assumed BigQuery cost per TB; defaults to `5.0` |
 
 ```bash
-vault-cli cost-analysis [OPTIONS]
-
-Options:
-  --blocks <RANGE>     Block range to analyze
-  --output <FORMAT>    Output format: text, json, csv
+cargo +1.95.0 run -p vault-cli -- cost-analysis --blocks 100 --bigquery-cost-per-tb 5.0
 ```
 
-**Example:**
+### import-car
+
+Streams a rooted Old Faithful CARv1 archive from a local file or HTTP(S) URL
+into local block storage. Supply an actual archive when invoking this command.
+
+| Option | Meaning |
+|--------|---------|
+| `--car <CAR>` | Required path or HTTP(S) URL |
+| `--data-dir <DATA_DIR>` | Required destination directory |
+| `--from-slot <FROM_SLOT>` | Optional first slot, inclusive; defaults to no lower filter |
+| `--to-slot <TO_SLOT>` | Optional last slot, inclusive; defaults to no upper filter |
+| `--previous-blockhash <PREVIOUS_BLOCKHASH>` | Optional parent hash for the first block if not stored locally |
 
 ```bash
-vault-cli cost-analysis --blocks 245000000:246000000 --output json
+cargo +1.95.0 run -p vault-cli -- import-car --help
 ```
 
-### config
+### Other subcommands
 
-Manage configuration.
-
-```bash
-vault-cli config <SUBCOMMAND>
-
-Subcommands:
-  validate <FILE>      Validate configuration file
-  show                 Show current configuration
-  init                 Initialize default configuration
-```
-
-**Examples:**
-
-```bash
-# Validate config
-vault-cli config validate ~/.solanavault/node.toml
-
-# Show resolved config
-vault-cli config show --resolved
-
-# Initialize new config
-vault-cli config init --type gateway
-```
-
----
-
-## vault-light-client
-
-Light client for application access.
-
-### start
-
-Start the light client.
-
-```bash
-vault-light-client start [OPTIONS]
-
-Options:
-  --balance <TOKENS>    Initial token balance
-  --port <PORT>         Local RPC port (default: 8899)
-  --gateway <URL>       Gateway endpoint
-  --config <FILE>       Configuration file
-  --background          Run in background
-```
-
-**Examples:**
-
-```bash
-# Basic start
-vault-light-client start --balance 50000
-
-# Custom port
-vault-light-client start --balance 50000 --port 9000
-
-# Specific gateway
-vault-light-client start --gateway tcp://gateway.example.com:5050
-```
-
-### stop
-
-Stop the running light client.
-
-```bash
-vault-light-client stop
-```
-
-### status
-
-Check light client status.
-
-```bash
-vault-light-client status
-```
-
-**Output:**
-
-```
-Light Client Status
-==================
-Status: Running
-Local RPC: http://localhost:8899
-Connected Gateway: gateway1.solanavault.com
-Balance: 45,230 tokens
-Cache Hit Rate: 89%
-Uptime: 2h 34m
-```
-
-### balance
-
-Manage token balance.
-
-```bash
-vault-light-client balance [SUBCOMMAND]
-
-Subcommands:
-  show                 Show current balance
-  add <AMOUNT>         Add tokens
-  history              Show spending history
-  alert <THRESHOLD>    Set low balance alert
-```
-
-**Examples:**
-
-```bash
-# Check balance
-vault-light-client balance
-
-# Add tokens
-vault-light-client balance add 50000
-
-# View history
-vault-light-client balance history --days 7
-
-# Set alert
-vault-light-client balance alert --threshold 10000
-```
-
-### gateways
-
-Manage gateway connections.
-
-```bash
-vault-light-client gateways <SUBCOMMAND>
-
-Subcommands:
-  list                 List known gateways
-  test <URL>           Test gateway connection
-  add <URL>            Add gateway manually
-  remove <URL>         Remove gateway
-```
-
-**Examples:**
-
-```bash
-# List gateways
-vault-light-client gateways list
-
-# Test specific gateway
-vault-light-client gateways test tcp://gateway.example.com:5050
-```
-
----
+`store`, `retrieve` and `status` are currently placeholders: they print that
+the command is not implemented. Clap also provides `help` and `--help` for
+subcommands, and `-V/--version` for the CLI itself.
 
 ## vault-node
 
-Full network node.
-
-### init
-
-Initialize node data directory.
+The storage node takes options directly, not subcommands.
 
 ```bash
-vault-node init [OPTIONS]
-
-Options:
-  --data-path <PATH>    Data directory path
-  --force               Overwrite existing data
+cargo +1.95.0 run -p vault-node -- --help
 ```
 
-**Example:**
+| Option | Meaning | Default |
+|--------|---------|---------|
+| `--node-id <NODE_ID>` | Node identifier | `node-1` |
+| `--bind-address <BIND_ADDRESS>` | Socket address passed to the storage node | `127.0.0.1:8080` |
+| `--data-dir <DATA_DIR>` | Compressed block storage directory | `./vault-data` |
+| `--capacity <CAPACITY>` | Capacity in bytes (unsigned integer) | `107374182400` (100 GiB) |
+| `--debug` | Enable debug logging | Off |
+| `--bootstrap-nodes <BOOTSTRAP_NODES>` | Comma-separated bootstrap addresses | Empty |
+| `--min-stake <MIN_STAKE>` | Configured minimum stake (unsigned integer); not enforced in the prototype | `1000000000` |
+| `--tui` | Terminal UI; requires the `tui` feature | Off |
+| `--dashboard-port <DASHBOARD_PORT>` | Enable the web dashboard on this port; requires the `dashboard` feature | Unset |
+| `-h, --help` | Show help | |
+| `-V, --version` | Show version | |
+
+Example local node demonstration (use Ctrl+C to stop):
 
 ```bash
-vault-node init --data-path /data/solanavault
+cargo +1.95.0 run -p vault-node -- --node-id demo-node --data-dir ./vault-demo-data
 ```
 
-### start
+The bootstrap addresses are accepted and displayed, but this does not
+establish a working P2P network. There is no TOML configuration-file flag.
 
-Start the full node.
+### Optional interfaces
+
+The `tui` and `dashboard` features are off by default; `full` enables both.
+The web dashboard build requires the frontend assets under
+`crates/vault-node/dashboard-frontend/dist`. Build them first with Node.js
+and npm:
 
 ```bash
-vault-node [OPTIONS]
-
-Options:
-  --config <FILE>            Configuration file
-  --storage-capacity <GB>    Storage capacity
-  --data-path <PATH>         Data directory
-  --bootstrap <NODES>        Bootstrap nodes (comma-separated)
+(cd crates/vault-node/dashboard-frontend && npm install && npm run build)
 ```
 
-**Examples:**
+Inspect the feature-specific arguments using:
 
 ```bash
-# Basic start
-vault-node --storage-capacity 1000GB
-
-# With config
-vault-node --config ~/.solanavault/node.toml
-
-# Specify bootstrap
-vault-node --bootstrap tcp://node1:4040,tcp://node2:4040
+cargo +1.95.0 run -p vault-node --features tui -- --help
+cargo +1.95.0 run -p vault-node --features dashboard -- --help
 ```
 
-### stake
-
-Manage staking.
-
-```bash
-vault-node stake <SUBCOMMAND>
-
-Subcommands:
-  deposit <AMOUNT>     Deposit stake
-  withdraw [AMOUNT]    Withdraw stake
-  status               Show stake status
-```
-
-**Examples:**
-
-```bash
-# Deposit stake
-vault-node stake deposit 10000
-
-# Check status
-vault-node stake status
-
-# Withdraw
-vault-node stake withdraw
-```
-
-### rewards
-
-Manage rewards.
-
-```bash
-vault-node rewards <SUBCOMMAND>
-
-Subcommands:
-  pending              Show pending rewards
-  claim                Claim rewards
-  history              Show reward history
-```
-
-**Examples:**
-
-```bash
-# Check pending
-vault-node rewards pending
-
-# Claim all
-vault-node rewards claim
-
-# View history
-vault-node rewards history --days 30
-```
-
-### sync
-
-Manage synchronization.
-
-```bash
-vault-node sync <SUBCOMMAND>
-
-Subcommands:
-  status               Show sync status
-  reset                Reset and resync
-```
-
-**Examples:**
-
-```bash
-# Check sync status
-vault-node sync status
-
-# Force resync
-vault-node sync reset --from-checkpoint
-```
-
-### peers
-
-Manage peer connections.
-
-```bash
-vault-node peers <SUBCOMMAND>
-
-Subcommands:
-  list                 List connected peers
-  ban <ID>             Ban a peer
-  unban <ID>           Unban a peer
-```
-
-### backup
-
-Backup and restore.
-
-```bash
-vault-node backup <SUBCOMMAND>
-
-Subcommands:
-  create <FILE>        Create backup
-  restore <FILE>       Restore from backup
-  verify <FILE>        Verify backup integrity
-```
-
-**Examples:**
-
-```bash
-# Create backup
-vault-node backup create /backup/node-backup.tar.gz
-
-# Restore
-vault-node backup restore /backup/node-backup.tar.gz
-```
-
----
-
-## vault-rpc-decentralized
-
-Decentralized RPC proxy/gateway.
-
-### Running
-
-```bash
-vault-rpc-decentralized [OPTIONS]
-
-Options:
-  --gateway-mode         Run as gateway (serve clients)
-  --config <FILE>        Configuration file
-  --http-port <PORT>     HTTP RPC port (default: 3030)
-  --p2p-port <PORT>      P2P port (default: 4040)
-  --pricing-config <F>   Pricing configuration file
-```
-
-**Examples:**
-
-```bash
-# Run as gateway
-vault-rpc-decentralized --gateway-mode
-
-# Custom ports
-vault-rpc-decentralized --gateway-mode --http-port 8080 --p2p-port 5000
-
-# With pricing config
-vault-rpc-decentralized --gateway-mode --pricing-config pricing.toml
-```
-
----
+With the respective feature enabled, supply `--tui` for terminal mode or
+`--dashboard-port <PORT>` for the web UI.
 
 ## vault-rpc-proxy
 
-Centralized RPC proxy (legacy).
+The centralized prototype RPC proxy starts directly on
+`http://127.0.0.1:3030`. No command-line argument parser is implemented:
+passing `--help` also starts the server. Its upstream URL is read from the
+`SOLANA_RPC_URL` environment variable (default:
+`https://api.mainnet-beta.solana.com`), but serving real upstream block data
+is not implemented yet.
 
 ```bash
-vault-rpc-proxy [OPTIONS]
-
-Options:
-  --port <PORT>          HTTP port (default: 3030)
-  --upstream <URL>       Upstream Solana RPC
-  --cache-size <MB>      Cache size in MB
+cargo +1.95.0 run -p vault-rpc-proxy --bin vault-rpc-proxy
 ```
 
-**Example:**
+Stop with Ctrl+C before starting the other proxy.
+
+## vault-rpc-decentralized
+
+This is the other binary in the `vault-rpc-proxy` package. It initializes the
+prototype decentralized node before binding the HTTP server at
+`http://127.0.0.1:3030`. It uses the fixed local node address
+`127.0.0.1:4040` and attempts to connect to bootstrap addresses on ports
+4041, 4042 and 4043. Startup can wait for those peers, so a single instance
+may not reach the HTTP listener. It does not accept command-line arguments
+or implement a help parser. Peer discovery and consensus are not production-ready.
 
 ```bash
-vault-rpc-proxy --port 3030 --cache-size 1024
+cargo +1.95.0 run -p vault-rpc-proxy --bin vault-rpc-decentralized
 ```
 
----
-
-## Global Options
-
-Available for all commands:
-
-| Option | Description |
-|--------|-------------|
-| `--config <FILE>` | Configuration file |
-| `--log-level <LEVEL>` | Log level: trace, debug, info, warn, error |
-| `-v, --verbose` | Increase verbosity |
-| `-q, --quiet` | Decrease verbosity |
-| `--json` | Output in JSON format |
-| `--version` | Show version |
-| `--help` | Show help |
-
----
-
-## Exit Codes
-
-| Code | Meaning |
-|------|---------|
-| 0 | Success |
-| 1 | General error |
-| 2 | Invalid arguments |
-| 3 | Configuration error |
-| 4 | Network error |
-| 5 | Storage error |
-
----
-
-## Examples
-
-### Complete Workflow
-
-```bash
-# 1. Initialize node
-vault-node init --data-path /data/solanavault
-
-# 2. Start full node
-vault-node --storage-capacity 1000GB &
-
-# 3. Wait for sync
-vault-node sync status  # Wait until 100%
-
-# 4. Stake tokens
-vault-node stake deposit 10000
-
-# 5. Run gateway
-vault-rpc-decentralized --gateway-mode &
-
-# 6. Start light client
-vault-light-client start --balance 50000
-
-# 7. Use the network
-curl http://localhost:8899 -X POST \
-  -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"getSlot"}'
-```
-
----
+Both proxies use the same HTTP port, so run them separately.
 
 ## Next Steps
 
